@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a0f">
+<meta name="description" content="Secret Kraina — 500 скрытых, заброшенных и живописных мест Беларуси: карта, каталог, гербы городов и гайд по безопасности.">
+<title>Secret Kraina</title>
+<style>
+:root{
+  --bg:#070a0f;--glass:rgba(255,255,255,.05);--line:rgba(255,255,255,.11);
+  --text:#eef4f6;--muted:#a3b1ba;--em:#00f5a0;--cy:#00d9f5;--am:#ffb703;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark;-webkit-text-size-adjust:100%;background:var(--bg)}
+body{
+  font-family:"Avenir Next","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+  color:var(--text);background:var(--bg);line-height:1.5;overflow-x:hidden;min-height:100vh;
+  padding-bottom:100px;padding-bottom:calc(100px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(60vmax 44vmax at 12% -6%,rgba(0,245,160,.13),transparent 70%),
+    radial-gradient(54vmax 46vmax at 104% 34%,rgba(0,217,245,.10),transparent 70%),
+    radial-gradient(50vmax 38vmax at 30% 112%,rgba(255,183,3,.06),transparent 70%);
+}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;touch-action:manipulation}
+a{color:inherit;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.wrap{width:100%;max-width:720px;margin:0 auto;padding:0 16px}
+.glass{background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+h1,h2,h3{line-height:1.2;letter-spacing:-.015em;text-wrap:balance}
+
+/* header */
+.top{position:sticky;top:0;z-index:30;border-width:0 0 1px;background:rgba(7,10,15,.76)}
+.top .wrap{display:flex;align-items:center;gap:10px;height:62px}
+#flag{width:50px;height:32px;flex:none;display:block}
+.brand{font-size:19px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;background:none;color:var(--text)}
+.brand b{color:var(--em);font-weight:700}
+.lang{margin-left:auto;display:flex;border-radius:12px;padding:3px;flex:none}
+.lang button{min-width:35px;height:36px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted);transition:color .25s,background-color .25s}
+.lang button[aria-pressed=true]{background:var(--em);color:#04120c}
+
+.welcome{margin:16px 0 24px;padding:15px 18px;border-radius:16px;font-size:15px;color:#d9e5e8;text-wrap:pretty}
+
+/* pages */
+.page{display:none}
+.page.on{display:block;animation:in .52s var(--ease) backwards}
+.page.out{animation:none;opacity:0;transform:translate3d(0,-8px,0);transition:opacity .13s ease-in,transform .13s ease-in}
+@keyframes in{from{opacity:0;transform:translate3d(0,20px,0)}}
+.page h1{font-size:clamp(26px,6.6vw,36px);font-weight:750;margin-bottom:8px}
+.lead{color:var(--muted);max-width:56ch;margin-bottom:20px;text-wrap:pretty}
+.page h2{font-size:20px;margin:34px 0 14px}
+
+/* map */
+.map{border-radius:20px;padding:10px;overflow:hidden}
+.map svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.reg{fill:rgba(0,217,245,.055);stroke:rgba(0,245,160,.5);stroke-width:1.6;stroke-linejoin:round;cursor:pointer;transition:fill .3s}
+.reg:hover,.reg.hl{fill:rgba(0,245,160,.2)}
+.rgn:focus{outline:none}
+.rgn:focus-visible .reg{fill:rgba(0,217,245,.26);stroke:#fff}
+.outline{fill:none;stroke:var(--em);stroke-width:3;stroke-linejoin:round;pointer-events:none}
+.halo{fill:none;stroke:var(--em);stroke-width:14;stroke-linejoin:round;opacity:.13;pointer-events:none}
+.river{fill:none;stroke:var(--cy);stroke-width:1.5;opacity:.36;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.dot{fill:#cfeef2;opacity:.5;pointer-events:none}
+.pin{cursor:pointer}
+.pin text{font-size:21px;font-weight:700;fill:#fff;paint-order:stroke;stroke:#081016;stroke-width:5px;stroke-linejoin:round}
+.pin .core{fill:var(--em)}
+.pin .ring{fill:none;stroke:var(--em);stroke-width:2.5;transform-box:fill-box;transform-origin:center;animation:pulse 2.6s var(--ease) infinite;will-change:transform,opacity}
+.pin:nth-of-type(even) .ring{animation-delay:-1.3s}
+.pin.hl .core{fill:var(--am)}.pin.hl .ring{stroke:var(--am)}
+@keyframes pulse{0%{transform:scale(.4);opacity:.95}100%{transform:scale(1.9);opacity:0}}
+
+/* buttons */
+.cta{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:60px;margin:18px 0;padding:12px 20px;
+  border-radius:16px;background:linear-gradient(100deg,var(--em),var(--cy));color:#03130f;font-size:17px;font-weight:750;
+  box-shadow:0 8px 34px -8px rgba(0,245,160,.5);transition:transform .3s var(--ease)
+}
+.cta:hover{transform:translate3d(0,-2px,0)}
+.cta:active{transform:scale(.98)}
+.cta svg{width:24px;height:24px;transition:transform .7s var(--ease)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 14px;border-radius:12px;
+  border:1px solid var(--line);background:rgba(255,255,255,.045);font-size:14px;font-weight:600;text-decoration:none;
+  transition:background-color .2s,transform .25s var(--ease)
+}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn:active{transform:scale(.97)}
+.more{width:100%;margin-top:16px;min-height:50px;color:var(--em);border-color:rgba(0,245,160,.35)}
+.amber .more{color:var(--am);border-color:rgba(255,183,3,.4)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:560px){.stats{grid-template-columns:repeat(3,1fr)}}
+.stat{border-radius:16px;padding:14px 15px;text-align:left;transition:transform .35s var(--ease),border-color .2s}
+.stat:hover{transform:translate3d(0,-3px,0)}
+.stat:hover,.stat.hl{border-color:var(--em)}
+.stat b{display:block;font-size:29px;line-height:1.1;font-weight:700;color:var(--em);font-variant-numeric:tabular-nums}
+.stat span{display:block;font-size:14px;font-weight:600;margin-top:5px}
+.stat small{color:var(--muted);font-size:13px}
+
+/* filters */
+.search{position:relative;margin-bottom:12px}
+.search svg{position:absolute;left:15px;top:16px;color:var(--muted);pointer-events:none;z-index:1}
+.search input{width:100%;height:50px;border-radius:14px;padding:0 50px 0 44px;font-size:16px}
+.search input::placeholder{color:#93a2ab;opacity:1}
+.search button{position:absolute;right:3px;top:3px;width:44px;height:44px;font-size:24px;line-height:1;color:var(--muted)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row.one{grid-template-columns:1fr}
+.field span{display:block;font-size:13px;color:var(--muted);margin:0 0 5px 3px}
+.field select{
+  width:100%;height:48px;border-radius:14px;padding:0 36px 0 14px;font-size:16px;appearance:none;-webkit-appearance:none;text-overflow:ellipsis;cursor:pointer;
+  background:var(--glass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2300f5a0' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center
+}
+.amber .field select{border-color:rgba(255,183,3,.35)}
+option,optgroup{background:#10161e;color:var(--text)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.pills button{min-height:40px;padding:6px 14px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font-size:14px;font-weight:600;color:var(--muted);transition:background-color .2s,color .2s}
+.pills button[aria-pressed=true]{background:var(--em);border-color:var(--em);color:#04120c}
+.count{font-size:14px;color:var(--muted);margin:14px 2px;font-variant-numeric:tabular-nums}
+.count b{color:var(--text)}
+
+/* cards */
+.list{display:grid;gap:12px}
+.card{border-radius:18px;padding:16px;min-width:0}
+.card.new{animation:in .5s var(--ease) backwards;animation-delay:calc(var(--n)*32ms)}
+.card.rare{border-color:rgba(255,183,3,.34);background:linear-gradient(150deg,rgba(255,183,3,.085),rgba(255,255,255,.04) 55%)}
+.head{display:grid;grid-template-columns:34px 1fr 44px;gap:12px;align-items:start}
+.city-crest-canvas{display:block}
+.city-crest-canvas[data-size=sm]{width:34px;height:40px}
+.city-crest-canvas[data-size=lg]{width:56px;height:66px}
+.card h3{font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.place{font-size:13px;color:var(--muted);margin-top:3px}
+.save{width:44px;height:44px;margin:-6px -8px 0 0;border-radius:12px;display:grid;place-items:center;color:var(--muted);transition:transform .3s var(--ease),color .2s}
+.save svg{width:22px;height:22px}
+.save:hover{color:var(--text)}
+.save:active{transform:scale(.82)}
+.save[aria-pressed=true]{color:var(--am)}
+.save[aria-pressed=true] svg{fill:currentColor}
+.story{margin:12px 0;font-size:15px;color:#dbe5e8;text-wrap:pretty}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.tag{font-size:12.5px;font-weight:650;padding:3px 9px;border-radius:8px;border:1px solid;border-color:color-mix(in srgb,var(--c) 40%,transparent);color:var(--c)}
+.gps{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:7px 7px 7px 13px;border-radius:13px;background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.07)}
+.gps code{font:600 14px var(--mono);color:var(--cy)}
+.gps small{display:block;font-size:12px;color:var(--muted);line-height:1.35;margin-top:2px}
+.gps .btn{font-size:13px;padding:8px 12px}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.links .btn{padding:9px 8px}
+.empty{border-radius:18px;padding:32px 22px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:18px;margin-bottom:6px}
+.empty .btn{margin-top:16px;color:var(--em)}
+
+/* cities */
+.cities{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:560px){.cities{grid-template-columns:repeat(3,1fr)}}
+.city{border-radius:18px;padding:18px 10px 15px;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;transition:transform .35s var(--ease),border-color .2s}
+.city:hover{transform:translate3d(0,-4px,0);border-color:rgba(0,245,160,.55)}
+.city b{font-size:16px;margin-top:11px;max-width:100%;overflow-wrap:anywhere}
+.city i{font-style:normal;font-size:12px;color:var(--muted);line-height:1.4}
+.city span{font-size:13px;color:var(--em);margin-top:6px;font-weight:600}
+.city small{font-size:12px;color:var(--am)}
+
+/* checklist */
+.check{display:grid;gap:8px;list-style:none}
+.check label{display:grid;grid-template-columns:24px 1fr;gap:13px;padding:14px 15px;border-radius:14px;cursor:pointer;font-size:15px;transition:border-color .2s}
+.check input{appearance:none;-webkit-appearance:none;width:24px;height:24px;border:1.5px solid #71828c;border-radius:7px;display:grid;place-items:center;cursor:pointer}
+.check input::after{content:"";width:12px;height:6px;border:solid #04120c;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg) scale(0);transition:transform .25s var(--ease)}
+.check input:checked{background:var(--em);border-color:var(--em)}
+.check input:checked::after{transform:translateY(-1px) rotate(-45deg) scale(1)}
+.check label:has(:checked){border-color:rgba(0,245,160,.35)}
+.check label:has(:checked) span{color:var(--muted)}
+.sos{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.sos a{border-radius:14px;padding:13px 8px;text-align:center;text-decoration:none;font-size:13px;color:var(--muted)}
+.sos b{display:block;font-size:25px;line-height:1.2;color:var(--am)}
+
+/* footer, nav, toast */
+footer{text-align:center;padding:44px 0 22px}
+.support{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:10px 22px;border-radius:99px;text-decoration:none;font-weight:650;font-size:15px;border-color:rgba(0,245,160,.4);box-shadow:0 0 26px -6px rgba(0,245,160,.45);transition:transform .3s var(--ease)}
+.support:hover{transform:translate3d(0,-2px,0)}
+.support svg{color:var(--em)}
+.legal{font-size:12px;opacity:.75;margin:18px auto 0;max-width:54ch;text-wrap:balance}
+.nav{
+  position:fixed;z-index:40;left:50%;bottom:12px;bottom:calc(12px + env(safe-area-inset-bottom));transform:translate3d(-50%,0,0);
+  width:calc(100% - 20px);max-width:620px;border-radius:20px;background:rgba(13,19,26,.82);overflow-x:auto;scrollbar-width:none;
+  box-shadow:0 14px 44px rgba(0,0,0,.5)
+}
+.nav::-webkit-scrollbar{display:none}
+.nav div{position:relative;display:flex;min-width:340px;padding:5px}
+.nav button{position:relative;flex:1 1 0;min-width:0;height:62px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);transition:color .3s}
+.nav button span{font-size:11px;font-weight:650;line-height:1.12;max-width:74px}
+.nav button svg{width:20px;height:20px}
+.nav button[aria-current]{color:var(--em)}
+.nav button:focus-visible{outline-offset:-3px}
+#ind{position:absolute;left:5px;top:5px;width:calc((100% - 10px)/5);height:62px;border-radius:15px;background:rgba(0,245,160,.12);border:1px solid rgba(0,245,160,.28);transition:transform .5s var(--ease);will-change:transform}
+#toast{position:fixed;z-index:50;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));padding:11px 18px;border-radius:12px;background:#e9fff6;color:#04120c;font-size:14px;font-weight:650;opacity:0;transform:translate3d(-50%,14px,0);transition:opacity .3s,transform .4s var(--ease);pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate3d(-50%,0,0)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5.5 9.5V20h13V9.500M10 20v-6h4v6"/></symbol>
+  <symbol id="catalog" viewBox="0 0 24 24"><path d="M9 4L3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/></symbol>
+  <symbol id="cities" viewBox="0 0 24 24"><path d="M4 3h16v9c0 5-4 7.500-8 9-4-1.500-8-4-8-9zM8.500 15V9.500M12 16V8M15.500 15V9.500"/></symbol>
+  <symbol id="archive" viewBox="0 0 24 24"><circle cx="8" cy="15.500" r="4.500"/><path d="M11.300 12.200L20 3.500M16 7.500l3 3"/></symbol>
+  <symbol id="saved" viewBox="0 0 24 24"><path d="M6 3.500h12V21l-6-4.500L6 21z"/></symbol>
+  <symbol id="find" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="12" height="12" rx="2.500"/><path d="M15.500 8.500V6A2.500 2.500 0 0 0 13 3.500H6A2.500 2.500 0 0 0 3.500 6v7A2.500 2.500 0 0 0 6 15.500h2.500"/></symbol>
+  <symbol id="pinI" viewBox="0 0 24 24"><path d="M12 21.500S5 15 5 9.500a7 7 0 0 1 14 0c0 5.500-7 12-7 12z"/><circle cx="12" cy="9.500" r="2.500"/></symbol>
+  <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/><path d="M16 8l-2.300 5.700L8 16l2.300-5.700z"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.500S3.500 15.500 3.500 9A4.600 4.600 0 0 1 12 6.500 4.600 4.600 0 0 1 20.500 9c0 6.500-8.500 11.500-8.500 11.500z"/></symbol>
+</svg>
+
+<header class="top glass">
+  <div class="wrap">
+    <canvas id="flag" role="img" data-ta="flag"></canvas>
+    <button class="brand" data-go="home">Secret <b>Kraina</b></button>
+    <div class="lang glass" role="group" data-ta="langLabel">
+      <button data-lang="ru" lang="ru">RU</button><button data-lang="by" lang="be">BY</button><button data-lang="en" lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="welcome glass" data-t="welcome"></p>
+
+  <section class="page on" id="p-home">
+    <h1 data-t="homeTitle"></h1>
+    <p class="lead" data-t="homeLead"></p>
+    <div class="map glass" id="map"></div>
+    <button class="cta" id="spin"><svg class="i"><use href="#compass"/></svg><span data-t="roulette"></span></button>
+    <div id="lucky" class="list" aria-live="polite"></div>
+    <h2 data-t="statsTitle"></h2>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="page" id="p-catalog">
+    <h1 data-t="catalogTitle"></h1>
+    <p class="lead" data-t="catalogLead"></p>
+    <div class="search">
+      <svg class="i"><use href="#find"/></svg>
+      <input class="glass" id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" data-tp="search" data-ta="search">
+      <button id="qx" data-ta="clear" hidden>×</button>
+    </div>
+    <div class="row">
+      <label class="field"><span data-t="region"></span><select class="glass" id="fRegion"></select></label>
+      <label class="field"><span data-t="city"></span><select class="glass" id="fCity"></select></label>
+    </div>
+    <div class="pills" id="pills" role="group" data-ta="category"></div>
+    <p class="count" id="cCount" aria-live="polite"></p>
+    <div class="list" id="cList"></div>
+    <button class="btn more" id="cMore" data-t="more"></button>
+  </section>
+
+  <section class="page" id="p-cities">
+    <h1 data-t="citiesTitle"></h1>
+    <p class="lead" data-t="citiesLead"></p>
+    <div id="cityGroups"></div>
+  </section>
+
+  <section class="page amber" id="p-archive">
+    <h1 data-t="archiveTitle"></h1>
+    <p class="lead" data-t="archiveLead"></p>
+    <div class="row one"><label class="field"><span data-t="city"></span><select class="glass" id="aCity"></select></label></div>
+    <p class="count" id="aCount" aria-live="polite"></p>
+    <div class="list" id="aList"></div>
+    <button class="btn more" id="aMore" data-t="more"></button>
+  </section>
+
+  <section class="page" id="p-saved">
+    <h1 data-t="savedTitle"></h1>
+    <p class="lead" data-t="savedLead"></p>
+    <div class="list" id="sList"></div>
+    <h2 data-t="checkTitle"></h2>
+    <ul class="check" id="check"></ul>
+    <h2 data-t="sosTitle"></h2>
+    <div class="sos" id="sos"></div>
+  </section>
+
+  <footer>
+    <a class="support glass" href="https://t.me/RJPROECT" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#heart"/></svg><span data-t="support"></span></a>
+    <p class="legal" data-t="legal"></p>
+  </footer>
+</main>
+
+<nav class="nav glass" data-ta="navLabel"><div id="nav"><i id="ind"></i></div></nav>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ───────── Languages ───────── */
+const LI = {ru:0, by:1, en:2};
+const T = {
+  flag:['Флаг Беларуси','Сцяг Беларусі','Flag of Belarus'],
+  langLabel:['Язык','Мова','Language'],
+  navLabel:['Разделы','Раздзелы','Sections'],
+  welcome:['Добро пожаловать, дорогие земляки и гости нашей гостеприимной Беларуси! Открывайте для себя удивительные уголки и скрытые сокровища синеокой страны.',
+    'Сардэчна запрашаем, дарагія землякі і госці нашай гасціннай Беларусі! Адкрывайце для сябе дзіўныя куточкі і схаваныя скарбы сінявокай краіны.',
+    'Welcome, dear fellow Belarusians and international guests visiting our hospitable country! Discover the breathtaking corners and hidden treasures of Belarus.'],
+  home:['Главная','Галоўная','Home'], catalog:['Каталог','Каталог','Catalog'], cities:['Города','Гарады','Cities'],
+  archive:['Секретный архив','Сакрэтны архіў','Secret Archive'], saved:['Избранное и Гайд','Абранае і Гайд','Saved & Guide'],
+  homeTitle:['Скрытые места Беларуси','Схаваныя месцы Беларусі','Hidden places of Belarus'],
+  homeLead:['500 точек в шести областях. Выберите область на карте или доверьтесь случаю.','500 кропак у шасці абласцях. Абярыце вобласць на карце або даверцеся выпадку.','500 spots across six regions. Pick a region on the map or leave it to chance.'],
+  mapLabel:['Карта областей Беларуси','Карта абласцей Беларусі','Map of the regions of Belarus'],
+  roulette:['Случайное место на выходные','Выпадковае месца на выхадныя','Random Weekend Spot'],
+  statsTitle:['Открытые места по областям','Адкрытыя месцы па абласцях','Open spots by region'],
+  catalogTitle:['Каталог','Каталог','Catalog'],
+  catalogLead:['450 открытых мест: ищите по названию, городу или описанию на любом из трёх языков.','450 адкрытых месцаў: шукайце па назве, горадзе ці апісанні на любой з трох моў.','450 open spots: search by name, city or description in any of the three languages.'],
+  search:['Поиск по названию, городу или описанию...','Пошук па назве, горадзе ці апісанні...','Search by name, city or description...'],
+  clear:['Очистить поиск','Ачысціць пошук','Clear search'],
+  region:['Область','Вобласць','Region'], city:['Город','Горад','City'], category:['Категория','Катэгорыя','Category'],
+  allRegions:['Все области','Усе вобласці','All regions'], allCities:['Все города','Усе гарады','All cities'], all:['Все','Усе','All'],
+  nature:['Природа','Прырода','Nature'], abandoned:['Заброшенные места','Закінутыя месцы','Abandoned places'],
+  viewpoint:['Смотровые площадки','Аглядныя пляцоўкі','Viewpoints'], history:['История','Гісторыя','History'],
+  found:['Найдено','Знойдзена','Found'], shown:['показано','паказана','showing'],
+  more:['Показать ещё','Паказаць яшчэ','Load More'],
+  none:['Ничего не найдено','Нічога не знойдзена','Nothing found'],
+  noneHint:['Измените запрос или сбросьте фильтры.','Змяніце запыт або скіньце фільтры.','Change your search or reset the filters.'],
+  reset:['Сбросить фильтры','Скінуць фільтры','Reset filters'],
+  citiesTitle:['Города и гербы','Гарады і гербы','Cities and coats of arms'],
+  citiesLead:['36 городов с гербами, стилизованными по мотивам белорусской геральдики. Нажмите на город, чтобы увидеть его места.','36 гарадоў з гербамі, стылізаванымі паводле матываў беларускай геральдыкі. Націсніце на горад, каб убачыць яго месцы.','36 cities with stylised crests inspired by Belarusian heraldry. Tap a city to see its spots.'],
+  inArchive:['в архиве','у архіве','in the archive'],
+  archiveTitle:['Секретный архив','Сакрэтны архіў','Secret Archive'],
+  archiveLead:['50 редких мест, открытых для всех.','50 рэдкіх месцаў, адкрытых для ўсіх.','50 rare spots, open to everyone.'],
+  rare:['Редкое место','Рэдкае месца','Rare spot'],
+  savedTitle:['Избранное и Гайд','Абранае і Гайд','Saved & Guide'],
+  savedLead:['Ваши места хранятся в этом браузере.','Вашы месцы захоўваюцца ў гэтым браўзеры.','Your places are stored in this browser.'],
+  emptyT:['Пока ничего не сохранено','Пакуль нічога не захавана','Nothing saved yet'],
+  emptyP:['Нажмите на закладку в карточке места, и оно появится здесь.','Націсніце на закладку ў картцы месца, і яно з’явіцца тут.','Tap the bookmark on any place card and it will appear here.'],
+  toCatalog:['Открыть каталог','Адкрыць каталог','Open the catalog'],
+  checkTitle:['Безопасная поездка','Бяспечная паездка','Trip safety checklist'],
+  sosTitle:['Экстренные службы','Экстранныя службы','Emergency services'],
+  fire:['Спасатели','Ратавальнікі','Rescue'], police:['Милиция','Міліцыя','Police'], amb:['Скорая','Хуткая','Ambulance'],
+  copy:['Копировать GPS','Скапіяваць GPS','Copy GPS'],
+  copied:['Координаты скопированы','Каардынаты скапіяваны','Coordinates copied'],
+  copyFail:['Не удалось скопировать координаты','Не ўдалося скапіяваць каардынаты','Could not copy the coordinates'],
+  save:['Добавить в избранное','Дадаць у абранае','Save place'],
+  savedOn:['Добавлено в избранное','Дададзена ў абранае','Added to saved'],
+  savedOff:['Удалено из избранного','Выдалена з абранага','Removed from saved'],
+  openMap:['Открыть на карте','Адкрыць на карце','Open on map'],
+  yandex:['Яндекс.Карты','Яндэкс.Карты','Yandex Maps'],
+  approx:['примерная точка','прыблізная кропка','approximate point'],
+  km:['км','км','km'],
+  support:['Поддержка проекта','Падтрымка праекта','Support the project'],
+  legal:['© 2026 PROJECTS يانوش COMPANY. Все права защищены. Все сведения и координаты взяты из открытых источников в интернете.',
+    '© 2026 PROJECTS يانوش COMPANY. Усе правы абаронены. Усе звесткі і каардынаты ўзяты з адкрытых крыніц у інтэрнэце.',
+    '© 2026 PROJECTS يانوش COMPANY. All rights reserved. All information and coordinates are sourced from open internet resources.']
+};
+const DIRS = [['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'],['Пн','ПнУ','У','ПдУ','Пд','ПдЗ','З','ПнЗ'],['N','NE','E','SE','S','SW','W','NW']];
+const CHECK = [
+  ['Сообщите близким маршрут и время возвращения.','Паведаміце блізкім маршрут і час вяртання.','Tell someone your route and when you will be back.'],
+  ['Проверьте точку на спутниковой карте: часть координат примерная.','Праверце кропку на спадарожнікавай карце: частка каардынат прыблізная.','Check the point on a satellite map: some coordinates are approximate.'],
+  ['Скачайте офлайн-карту, зарядите телефон и пауэрбанк.','Спампуйце афлайн-карту, зарадзіце тэлефон і паўэрбанк.','Download an offline map and charge your phone and power bank.'],
+  ['Не заходите в аварийные здания: перекрытия и лестницы могут обрушиться.','Не заходзьце ў аварыйныя будынкі: перакрыцці і лесвіцы могуць абрынуцца.','Stay out of unsafe buildings: floors and stairs can collapse.'],
+  ['Уважайте частную собственность, военные объекты и запрещающие знаки.','Паважайце прыватную ўласнасць, вайсковыя аб’екты і забаронныя знакі.','Respect private property, military sites and no-entry signs.'],
+  ['Возле границы заранее узнайте правила въезда в пограничную зону и возьмите паспорт.','Каля мяжы загадзя даведайцеся пра правілы ўезду ў пагранічную зону і вазьміце пашпарт.','Near the border, check the border zone entry rules in advance and carry your passport.'],
+  ['Не заезжайте в зоны отчуждения и отселения на юге и востоке страны.','Не заязджайце ў зоны адчужэння і адсялення на поўдні і ўсходзе краіны.','Keep out of the Chernobyl exclusion and resettlement zones in the south and east.'],
+  ['Проверьте, не действует ли запрет на посещение лесов.','Праверце, ці не дзейнічае забарона на наведванне лясоў.','Check whether a forest visiting ban is in force.'],
+  ['Возьмите воду, фонарь, аптечку и средство от клещей.','Вазьміце ваду, ліхтар, аптэчку і сродак ад кляшчоў.','Pack water, a torch, a first-aid kit and tick repellent.'],
+  ['Не купайтесь в карьерах и не подходите к краю обрыва.','Не купайцеся ў кар’ерах і не падыходзьце да краю абрыву.','Do not swim in quarries or approach the edge of a cliff.'],
+  ['Не трогайте старые боеприпасы: отойдите и позвоните 101 или 102.','Не чапайце старыя боепрыпасы: адыдзіце і патэлефануйце 101 або 102.','Never touch old munitions: move away and call 101 or 102.'],
+  ['Заберите мусор с собой и оставьте находки на месте.','Забярыце смецце з сабой і пакіньце знаходкі на месцы.','Take your litter home and leave what you find in place.']
+];
+
+/* ───────── Regions and cities ───────── */
+const REGIONS = {
+  minsk:{n:['Минская область','Мінская вобласць','Minsk Region'],hub:'minsk'},
+  brest:{n:['Брестская область','Брэсцкая вобласць','Brest Region'],hub:'brest'},
+  grodno:{n:['Гродненская область','Гродзенская вобласць','Grodno Region'],hub:'grodno'},
+  vitebsk:{n:['Витебская область','Віцебская вобласць','Vitebsk Region'],hub:'vitebsk'},
+  mogilev:{n:['Могилёвская область','Магілёўская вобласць','Mogilev Region'],hub:'mogilev'},
+  gomel:{n:['Гомельская область','Гомельская вобласць','Gomel Region'],hub:'gomel'}
+};
+const B='#1557b8', R='#b51f30', G='#12804a', Y='#f3c13a', W='#eef2f5', S='#c9d3da', K='#1b222b', N='#0e2f66', BR='#7a4a22';
+// id, region, [ru, by, en], [ru genitive, by genitive], lat, lon, crest [field, field2, division, symbol, colour, extra], optional safe bearing range
+const CITIES = [
+  ['minsk','minsk',['Минск','Мінск','Minsk'],['Минска','Мінска'],53.9023,27.5619,[B,B,'','mary',Y]],
+  ['maladzyechna','minsk',['Молодечно','Маладзечна','Maladzyechna'],['Молодечно','Маладзечна'],54.3107,26.8389,[G,B,'fess','book',W,'sun']],
+  ['borisov','minsk',['Борисов','Барысаў','Borisov'],['Борисова','Барысава'],54.2279,28.505,[S,B,'waves','gate',R]],
+  ['zhodino','minsk',['Жодино','Жодзіна','Zhodino'],['Жодино','Жодзіна'],54.0985,28.3331,[B,G,'fess','gear',Y]],
+  ['nesvizh','minsk',['Несвиж','Нясвіж','Nesvizh'],['Несвижа','Нясвіжа'],53.2189,26.6766,[Y,R,'stripes','eagle',K]],
+  ['soligorsk','minsk',['Солигорск','Салігорск','Soligorsk'],['Солигорска','Салігорска'],52.7876,27.5415,[B,N,'waves','crystal',W]],
+  ['slutsk','minsk',['Слуцк','Слуцк','Slutsk'],['Слуцка','Слуцка'],53.0274,27.5597,[R,R,'','horse',W]],
+  ['brest','brest',['Брест','Брэст','Brest'],['Бреста','Брэста'],52.0976,23.7341,[B,B,'','bow',W],[25,155]],
+  ['baranovichi','brest',['Барановичи','Баранавічы','Baranovichi'],['Барановичей','Баранавіч'],53.1327,26.0139,[R,G,'fess','wheel',W,'stars']],
+  ['pinsk','brest',['Пинск','Пінск','Pinsk'],['Пинска','Пінска'],52.1229,26.0951,[R,R,'','bow',Y]],
+  ['kobrin','brest',['Кобрин','Кобрын','Kobrin'],['Кобрина','Кобрына'],52.2138,24.3564,[R,B,'pale','saints',Y]],
+  ['kamenets','brest',['Каменец','Камянец','Kamenets'],['Каменца','Камянца'],52.4013,23.8185,[G,G,'','tower',W],[30,150]],
+  ['grodno','grodno',['Гродно','Гродна','Grodno'],['Гродно','Гродна'],53.6694,23.8131,[B,B,'','stag',Y],[50,170]],
+  ['lida','grodno',['Лида','Ліда','Lida'],['Лиды','Ліды'],53.8884,25.2997,[R,B,'pale','lida',Y]],
+  ['volkovysk','grodno',['Волковыск','Ваўкавыск','Volkovysk'],['Волковыска','Ваўкавыска'],53.1561,24.4513,[B,B,'','wolf',S]],
+  ['novogrudok','grodno',['Новогрудок','Навагрудак','Novogrudok'],['Новогрудка','Навагрудка'],53.5942,25.8191,[R,R,'','angel',W]],
+  ['slonim','grodno',['Слоним','Слонім','Slonim'],['Слонима','Слоніма'],53.0927,25.3197,[B,R,'fess','lion',Y]],
+  ['smorgon','grodno',['Сморгонь','Смаргонь','Smorgon'],['Сморгони','Смаргоні'],54.4798,26.3957,[R,Y,'chief','bear',K]],
+  ['vitebsk','vitebsk',['Витебск','Віцебск','Vitebsk'],['Витебска','Віцебска'],55.1904,30.2049,[B,B,'','halo',W]],
+  ['orsha','vitebsk',['Орша','Орша','Orsha'],['Орши','Оршы'],54.5081,30.4172,[B,B,'','crescent',W]],
+  ['polotsk','vitebsk',['Полоцк','Полацк','Polotsk'],['Полоцка','Полацка'],55.4856,28.7686,[B,N,'waves','ship',W]],
+  ['novopolotsk','vitebsk',['Новополоцк','Наваполацк','Novopolotsk'],['Новополоцка','Наваполацка'],55.5318,28.5987,[G,B,'bend','hex',Y]],
+  ['braslav','vitebsk',['Браслав','Браслаў','Braslav'],['Браслава','Браслава'],55.6413,27.0418,[B,B,'','eye',Y]],
+  ['miory','vitebsk',['Миоры','Мёры','Miory'],['Миор','Мёраў'],55.6217,27.6287,[G,B,'waves','crane',W]],
+  ['mogilev','mogilev',['Могилёв','Магілёў','Mogilev'],['Могилёва','Магілёва'],53.9007,30.3313,[B,B,'','gate',W,'crown']],
+  ['bobruisk','mogilev',['Бобруйск','Бабруйск','Bobruisk'],['Бобруйска','Бабруйска'],53.1384,29.2214,[S,S,'','logs',BR]],
+  ['gorki','mogilev',['Горки','Горкі','Gorki'],['Горок','Горак'],54.2862,30.9863,[G,G,'hills','wheat',Y]],
+  ['osipovichi','mogilev',['Осиповичи','Асіповічы','Osipovichi'],['Осиповичей','Асіповіч'],53.3011,28.6386,[G,R,'pale','oak',Y]],
+  ['krichev','mogilev',['Кричев','Крычаў','Krichev'],['Кричева','Крычава'],53.7125,31.7169,[R,R,'','cross',Y]],
+  ['bykhov','mogilev',['Быхов','Быхаў','Bykhov'],['Быхова','Быхава'],53.519,30.2454,[R,B,'waves','tower',Y]],
+  ['gomel','gomel',['Гомель','Гомель','Gomel'],['Гомеля','Гомеля'],52.4412,30.9878,[B,B,'','lynx',Y]],
+  ['mozyr','gomel',['Мозырь','Мазыр','Mozyr'],['Мозыря','Мазыра'],52.0495,29.2456,[B,G,'hills','eagle',W]],
+  ['zhlobin','gomel',['Жлобин','Жлобін','Zhlobin'],['Жлобина','Жлобіна'],52.8926,30.024,[R,B,'bend','flame',Y]],
+  ['rechitsa','gomel',['Речица','Рэчыца','Rechitsa'],['Речицы','Рэчыцы'],52.3617,30.3916,[G,B,'waves','anchor',Y]],
+  ['svetlogorsk','gomel',['Светлогорск','Светлагорск','Svetlogorsk'],['Светлогорска','Светлагорска'],52.6329,29.7389,[B,G,'waves','sun',Y]],
+  ['turov','gomel',['Туров','Тураў','Turov'],['Турова','Турава'],52.0684,27.735,[R,B,'waves','crown',Y]]
+].map((c,i)=>({id:c[0],region:c[1],n:c[2],g:c[3],lat:c[4],lon:c[5],crest:c[6],bear:c[7],i}));
+const CITY = Object.fromEntries(CITIES.map(c=>[c.id,c]));
+
+/* ───────── 500-location database ───────── */
+// cityId, category, lat, lon, secret, approximate point, titles, stories
+const LANDMARKS = [
+  ['volkovysk','viewpoint',53.25257,24.41329,0,0,['Красносельские меловые карьеры','Краснасельскія мелавыя кар’еры','Krasnoselsky Chalk Quarries'],['Белые берега и бирюзовая вода; спускаться и купаться здесь запрещено.','Белыя берагі і бірузовая вада; спускацца і купацца тут забаронена.','White banks and turquoise water; descending and swimming are prohibited here.']],
+  ['miory','nature',55.55,27.85,1,1,['Болото Ельня','Балота Ельня','Yelnya Swamp'],['Огромное верховое болото с озёрами, клюквой и стаями журавлей.','Вялізнае верхавое балота з азёрамі, журавінамі і чародамі журавоў.','A vast raised bog with lakes, cranberries and flocks of cranes.']],
+  ['lida','abandoned',53.6006,24.9567,1,0,['Дворец в Желудке','Палац у Жалудку','Zheludok Palace'],['Опустевший дворец Святополк-Четвертинских прячется в старом парке.','Апусцелы палац Святаполк-Чацвярцінскіх хаваецца ў старым парку.','The empty Svyatopolk-Chetvertinsky palace hides in an old park.']],
+  ['maladzyechna','nature',54.971,26.417,1,1,['Голубые озёра','Блакітныя азёры','Blue Lakes'],['Прозрачные лесные озёра лежат в глубоких ледниковых ложбинах.','Празрыстыя лясныя азёры ляжаць у глыбокіх ледавіковых лагчынах.','Clear forest lakes lie in deep hollows carved by a glacier.']],
+  ['smorgon','history',54.31,26.284,0,0,['Кревский замок','Крэўскі замак','Krevo Castle'],['Руины замка XIV века, где заключили Кревскую унию.','Руіны замка XIV стагоддзя, дзе заключылі Крэўскую унію.','Ruins of the 14th-century castle where the Union of Krevo was signed.']],
+  ['grodno','abandoned',53.71738,23.66912,0,0,['Форт № 2 Гродненской крепости','Форт № 2 Гродзенскай крэпасці','Fort No. 2 of Grodno Fortress'],['Взорванный в 1915 году бетонный форт стал местом памяти.','Узарваны ў 1915 годзе бетонны форт стаў месцам памяці.','A concrete fort blown up in 1915, now a place of remembrance.']],
+  ['minsk','viewpoint',53.9761,27.3794,0,1,['Мыс Минского моря','Мыс Мінскага мора','Minsk Sea Cape'],['Сосновый берег, широкая вода и закаты недалеко от столицы.','Хваёвы бераг, шырокая вада і захады сонца недалёка ад сталіцы.','A pine shore, wide water and sunsets not far from the capital.']],
+  ['pinsk','nature',51.8,27.3,1,1,['Ольманские болота','Альманскія балоты','Olmany Swamps'],['Один из крупнейших болотных массивов Европы; нужен пропуск.','Адзін з найбуйнейшых балотных масіваў Еўропы; патрэбны пропуск.','One of the largest mires in Europe; a permit is required.']],
+  ['novogrudok','nature',53.4333,25.9167,0,1,['Озеро Свитязь','Возера Свіцязь','Lake Svityaz'],['Круглое озеро среди дубрав, воспетое Адамом Мицкевичем.','Круглае возера сярод дуброў, апетае Адамам Міцкевічам.','A round lake among oak woods, celebrated by the poet Adam Mickiewicz.']],
+  ['novogrudok','history',53.60146,25.82771,0,0,['Новогрудский замок','Навагрудскі замак','Novogrudok Castle'],['Остатки башен на холме напоминают о столице древнего княжества.','Рэшткі вежаў на пагорку нагадваюць пра сталіцу старажытнага княства.','Tower remains on a hill recall the seat of an old duchy.']],
+  ['slonim','history',53.12306,25.15722,0,0,['Церковь-крепость в Сынковичах','Царква-крэпасць у Сынкавічах','Synkovichi Fortress Church'],['Готический храм с четырьмя башнями и настоящими бойницами.','Гатычны храм з чатырма вежамі і сапраўднымі байніцамі.','A Gothic church with four towers and genuine loopholes.']],
+  ['kamenets','history',52.40476,23.81952,0,0,['Каменецкая башня','Камянецкая вежа','Kamenets Tower'],['Кирпичный донжон XIII века возвышается над рекой Лесной.','Цагляны данжон XIII стагоддзя ўзвышаецца над ракой Лясной.','A 13th-century brick keep rises above the Lesnaya River.']],
+  ['baranovichi','history',52.86051,24.89581,0,0,['Ружанский дворец','Ружанскі палац','Ruzhany Palace'],['Величественные ворота и колоннады бывшей резиденции рода Сапег.','Велічныя вароты і каланады былой рэзідэнцыі роду Сапегаў.','Grand gates and colonnades of the former Sapieha residence.']],
+  ['baranovichi','history',52.76528,25.12167,0,0,['Дворец Пусловских в Коссово','Палац Пуслоўскіх у Косаве','Puslowski Palace in Kossovo'],['Неоготический замок стоит напротив усадьбы, где родился Костюшко.','Неагатычны замак стаіць насупраць сядзібы, дзе нарадзіўся Касцюшка.','A neo-Gothic castle facing the homestead where Kościuszko was born.']],
+  ['kobrin','nature',52.49483,24.7401,1,0,['Меловой карьер в Кабаках','Мелавы кар’ер у Кабаках','Kabaki Chalk Quarry'],['Тихий карьер с бирюзовой водой, которой любуются только с берега.','Ціхі кар’ер з бірузовай вадой, якой любуюцца толькі з берага.','A quiet quarry whose turquoise water is best admired from the shore.']],
+  ['pinsk','history',52.13389,26.39694,1,0,['Деревня Кудричи','Вёска Кудрычы','Kudrichi Village'],['Полесская деревня с камышовыми крышами среди проток и лугов.','Палеская вёска з чаротавымі дахамі сярод пратокаў і лугоў.','A Polesian village of reed-thatched roofs among channels and meadows.']],
+  ['minsk','viewpoint',53.84861,27.06528,0,0,['Гора Дзержинская','Гара Дзяржынская','Dzyarzhynskaya Hara'],['Высшая точка Беларуси: 345 метров над уровнем моря.','Найвышэйшая кропка Беларусі: 345 метраў над узроўнем мора.','The highest point in Belarus, 345 metres above sea level.']],
+  ['borisov','history',54.31222,28.35389,1,0,['Брилевское поле','Брылёўскае поле','Brilevo Field'],['Здесь в 1812 году армия Наполеона переправлялась через Березину.','Тут у 1812 годзе армія Напалеона перапраўлялася цераз Бярэзіну.','Here Napoleon’s army crossed the Berezina River in 1812.']],
+  ['nesvizh','history',53.21796,26.68548,0,0,['Слуцкая брама','Слуцкая брама','Slutsk Gate'],['Единственные уцелевшие городские ворота старого Несвижа.','Адзіная ацалелая гарадская брама старога Нясвіжа.','The only surviving town gate of old Nesvizh.']],
+  ['braslav','nature',55.695,26.7178,1,0,['Озеро Ричи','Возера Рычы','Lake Richi'],['Глубокое пограничное озеро с прозрачной водой; возьмите паспорт.','Глыбокае памежнае возера з празрыстай вадой; вазьміце пашпарт.','A deep, clear lake on the border; bring your passport.']],
+  ['polotsk','history',55.48556,28.75806,0,0,['Борисов камень','Барысаў камень','Boris Stone'],['Древний валун с крестом и надписью XII века.','Старажытны валун з крыжам і надпісам XII стагоддзя.','An ancient boulder bearing a cross and a 12th-century inscription.']],
+  ['orsha','abandoned',54.60141,30.05425,1,0,['Замок Белый Ковель','Замак Белы Ковель','Bely Kovel Castle'],['Одинокая башня замка стоит среди заболоченных рвов в Смольянах.','Адзінокая вежа замка стаіць сярод забалочаных равоў у Смалянах.','A lone castle tower stands among marshy moats in Smolyany.']],
+  ['miory','history',55.91539,27.88725,1,0,['Неоготический храм в Сарье','Неагатычны храм у Сар’і','Neo-Gothic Church in Sarya'],['Ажурный храм из красного кирпича возвели в память о любимой жене.','Ажурны храм з чырвонай цэглы ўзвялі ў памяць пра каханую жонку.','A lace-like red-brick church built in memory of a beloved wife.']],
+  ['bobruisk','abandoned',53.13889,29.24583,0,0,['Бобруйская крепость','Бабруйская крэпасць','Bobruisk Fortress'],['Кирпичные казармы и валы крепости, устоявшей в 1812 году.','Цагляныя казармы і валы крэпасці, якая выстаяла ў 1812 годзе.','Brick barracks and ramparts of a fortress that held out in 1812.']],
+  ['gorki','nature',54.29639,30.98917,0,1,['Парк сельхозакадемии','Парк сельгасакадэміі','Agricultural Academy Park'],['Старинный учебный парк с редкими деревьями и тихими аллеями.','Старадаўні вучэбны парк з рэдкімі дрэвамі і ціхімі алеямі.','A historic teaching park with rare trees and quiet avenues.']],
+  ['krichev','history',53.68806,31.71253,0,0,['Дворец Потёмкина','Палац Пацёмкіна','Potemkin Palace'],['Дворец XVIII века построен для князя Григория Потёмкина.','Палац XVIII стагоддзя пабудаваны для князя Рыгора Пацёмкіна.','An 18th-century palace built for Prince Grigory Potemkin.']],
+  ['bykhov','abandoned',53.51808,30.25927,1,0,['Быховский замок','Быхаўскі замак','Bykhov Castle'],['Руины резиденции Ходкевичей и Сапег над поймой Днепра.','Руіны рэзідэнцыі Хадкевічаў і Сапегаў над поймай Дняпра.','Ruins of the Chodkiewicz and Sapieha residence above the Dnieper floodplain.']],
+  ['bykhov','nature',53.3794,31.0444,0,0,['Голубая криница','Блакітная крыніца','Blue Spring'],['Мощный изумрудно-голубой родник, который не замерзает даже зимой.','Магутная смарагдава-блакітная крыніца, якая не замярзае нават зімой.','A powerful emerald-blue spring that never freezes, even in winter.']],
+  ['bykhov','history',53.54027,30.90786,0,0,['Часовня в Лесной','Капліца ў Лясной','Lesnaya Memorial Chapel'],['Часовня-памятник на поле битвы Северной войны 1708 года.','Капліца-помнік на полі бітвы Паўночнай вайны 1708 года.','A memorial chapel on a 1708 battlefield of the Great Northern War.']],
+  ['krichev','history',54.10181,31.74834,1,0,['Пустынский монастырь','Пустынскі манастыр','Pustynki Monastery'],['Возрождаемая обитель XIV века с высокой колокольней и источником.','Абіцель XIV стагоддзя, якая адраджаецца, з высокай званіцай і крыніцай.','A reviving 14th-century monastery with a tall belfry and holy spring.']],
+  ['mozyr','viewpoint',52.04779,29.26919,0,0,['Мозырский замок','Мазырскі замак','Mozyr Castle'],['Деревянные башни на холме смотрят на город и Припять.','Драўляныя вежы на пагорку глядзяць на горад і Прыпяць.','Wooden hilltop towers look out over the town and the Pripyat.']],
+  ['mozyr','nature',52.017,29.283,0,1,['Мозырские овраги','Мазырскія яры','Mozyr Ravines'],['Глубокие лесистые овраги делают Мозырь похожим на горный город.','Глыбокія лясістыя яры робяць Мазыр падобным да горнага горада.','Deep wooded ravines make Mozyr feel like a mountain town.']],
+  ['zhlobin','history',52.9648,29.7852,0,0,['Усадьба в Красном Береге','Сядзіба ў Чырвоным Беразе','Krasny Bereg Manor'],['Причудливая усадьба XIX века, где смешались готика и мавританский стиль.','Мудрагелістая сядзіба XIX стагоддзя, дзе змяшаліся готыка і маўрытанскі стыль.','A whimsical 19th-century manor mixing Gothic and Moorish styles.']],
+  ['turov','history',52.07,27.74,0,1,['Туровские каменные кресты','Тураўскія каменныя крыжы','Turov Stone Crosses'],['По местному преданию, эти каменные кресты растут из земли.','Паводле мясцовага падання, гэтыя каменныя крыжы растуць з зямлі.','Local legend says these stone crosses grow out of the ground.']],
+  ['mozyr','history',51.94222,29.53306,1,0,['Юровичский монастырь','Юравіцкі манастыр','Yurovichi Monastery'],['Белый иезуитский монастырь-крепость стоит на высоком берегу Припяти.','Белы езуіцкі манастыр-крэпасць стаіць на высокім беразе Прыпяці.','A white fortress-like Jesuit monastery on the high Pripyat bank.']],
+  ['rechitsa','viewpoint',51.93333,30.80111,1,1,['Слияние Днепра и Сожа','Зліццё Дняпра і Сажа','Dnieper and Sozh Confluence'],['С лоевского берега видно, как две большие реки становятся одной.','З лоеўскага берага відаць, як дзве вялікія ракі становяцца адной.','From the Loyew bank you can watch two great rivers become one.']]
+];
+// category, titles, two stories
+const TYPES = [
+  ['abandoned',['Заброшенная водяная мельница','Закінуты вадзяны млын','Abandoned watermill'],['Старые стены мельницы отражаются в тихой заводи среди ив.','Старыя сцены млына адлюстроўваюцца ў ціхай затоцы сярод вербаў.','Old mill walls are mirrored in a quiet backwater among willows.'],['Каменная плотина ещё шумит, хотя жернова давно остановились.','Каменная плаціна яшчэ шуміць, хоць жорны даўно спыніліся.','The stone dam still murmurs, though the millstones stopped long ago.']],
+  ['viewpoint',['Лесная смотровая вышка','Лясная назіральная вышка','Forest observation tower'],['Над кронами открывается панорама леса до самого горизонта.','Над кронамі адкрываецца панарама лесу да самага далягляду.','A forest panorama opens above the treetops, reaching the horizon.'],['На рассвете отсюда видно, как туман стекает в низины.','На досвітку адсюль відаць, як туман сцякае ў нізіны.','At dawn you can watch the fog drain into the lowlands.']],
+  ['history',['Партизанские землянки','Партызанскія зямлянкі','Partisan dugouts'],['Заросшие мхом землянки хранят память о лесном лагере.','Парослыя мохам зямлянкі захоўваюць памяць пра лясны лагер.','Moss-covered dugouts keep the memory of a wartime forest camp.'],['В сосновом бору ещё видны контуры окопов и укрытий.','У хваёвым бары яшчэ бачныя контуры акопаў і сховішчаў.','Outlines of trenches and shelters are still visible among the pines.']],
+  ['nature',['Древняя дубрава','Старажытная дуброва','Ancient oak grove'],['Под кронами вековых дубов прохладно даже в июльский полдень.','Пад кронамі векавых дубоў прахалодна нават у ліпеньскі поўдзень.','It stays cool beneath the centuries-old oaks even at July noon.'],['Осенью дубрава становится медной, а тропы исчезают под листвой.','Увосень дуброва робіцца меднай, а сцежкі знікаюць пад лісцем.','In autumn the grove turns copper and leaves hide the paths.']],
+  ['nature',['Потаённая озёрная бухта','Патаемная азёрная бухта','Hidden lake cove'],['Тихая вода, камыши и песчаный пятачок для неспешного отдыха.','Ціхая вада, чарот і пясчаны лапік для нетаропкага адпачынку.','Still water, reeds and a sandy patch for an unhurried rest.'],['Вечером в бухте слышны только всплески рыбы и крики чаек.','Увечары ў бухце чуваць толькі ўсплёскі рыбы і крыкі чаек.','In the evening you hear only splashing fish and calling gulls.']],
+  ['abandoned',['Руины старинной усадьбы','Руіны старадаўняй сядзібы','Old noble manor ruins'],['От дворянского дома остались арки, фундамент и липовая аллея.','Ад шляхецкага дома засталіся аркі, падмурак і ліпавая алея.','Arches, foundations and a linden avenue remain of the noble house.'],['Сквозь пустые окна усадьбы прорастают молодые клёны.','Праз пустыя вокны сядзібы прарастаюць маладыя клёны.','Young maples grow through the empty windows of the manor.']],
+  ['viewpoint',['Меловые обрывы','Мелавыя абрывы','Chalk cliffs'],['Белые склоны ярко светятся над зеленоватой водой в солнечный день.','Белыя схілы ярка свецяцца над зеленаватай вадой у сонечны дзень.','White slopes glow above greenish water on a sunny day.'],['С обрыва открывается широкий вид, но подходить к краю опасно.','З абрыву адкрываецца шырокі краявід, але падыходзіць да краю небяспечна.','The cliff gives a wide view, but approaching the edge is dangerous.']],
+  ['nature',['Экологическая тропа','Экалагічная сцежка','Eco-trail'],['Тропа ведёт по настилу через ольшаник к лесному ручью.','Сцежка вядзе па насціле праз алешнік да ляснога ручая.','A boardwalk leads through alder woods to a forest stream.'],['Несложный маршрут среди сосен, черничников и песчаных дюн.','Няскладаны маршрут сярод сосен, чарнічнікаў і пясчаных дзюн.','An easy route among pines, bilberry thickets and sandy dunes.']],
+  ['abandoned',['Заброшенная узкоколейка','Закінутая вузкакалейка','Abandoned narrow-gauge railway'],['Насыпь уходит в лес, а шпалы давно скрыты мхом.','Насып сыходзіць у лес, а шпалы даўно схаваныя мохам.','The embankment runs into the forest, its sleepers hidden by moss.'],['По бывшей торфяной ветке удобно идти пешком через болота.','Па былой тарфяной галінцы зручна ісці пешшу праз балоты.','The former peat line makes a handy walking path across the bogs.']],
+  ['history',['Древнее городище','Старажытнае гарадзішча','Ancient hillfort'],['Земляные валы напоминают о поселении, исчезнувшем много веков назад.','Земляныя валы нагадваюць пра паселішча, якое знікла шмат стагоддзяў таму.','Earthen ramparts recall a settlement that vanished many centuries ago.'],['С вершины городища хорошо видны речная пойма и дальний лес.','З вяршыні гарадзішча добра бачныя рачная пойма і далёкі лес.','The summit overlooks a river floodplain and distant forest.']],
+  ['viewpoint',['Речная круча','Рачная круча','High river bluff'],['С высокого берега видны излучина реки и заливные луга.','З высокага берага бачныя лукавіна ракі і заліўныя лугі.','The high bank overlooks a river bend and water meadows.'],['Лучшее время здесь — закат, когда река становится золотой.','Найлепшы час тут — захад сонца, калі рака робіцца залатой.','Come at sunset, when the whole river turns gold.']],
+  ['abandoned',['Заброшенный кирпичный завод','Закінуты цагляны завод','Abandoned brickworks'],['Высокая труба и арки печей всё ещё поднимаются над бурьяном.','Высокая труба і аркі печаў усё яшчэ ўзвышаюцца над пустазеллем.','A tall chimney and kiln arches still rise above the weeds.'],['На старых кирпичах можно разглядеть клейма местных мастеров.','На старых цаглінах можна разгледзець кляймы мясцовых майстроў.','Old bricks still show the stamps of local makers.']],
+  ['nature',['Лесной родник','Лясная крыніца','Forest spring'],['Холодный ключ бьёт из-под корней старой ели круглый год.','Халодная крыніца б’е з-пад каранёў старой елкі круглы год.','A cold spring flows from beneath an old spruce all year round.'],['Прозрачный ручей начинается в овраге среди папоротников.','Празрысты ручай пачынаецца ў яры сярод папараці.','A clear stream begins in a ravine among ferns.']],
+  ['history',['Старинная придорожная часовня','Старадаўняя прыдарожная капліца','Old roadside chapel'],['Маленькая часовня стоит у развилки под старыми липами.','Маленькая капліца стаіць ля развілкі пад старымі ліпамі.','A small chapel stands at a fork beneath old lindens.'],['Побелённые стены часовни видны издалека среди пшеничных полей.','Пабеленыя сцены капліцы відаць здалёк сярод пшанічных палёў.','Its whitewashed walls are visible from afar among wheat fields.']],
+  ['nature',['Болотный остров','Балотны востраў','Bog island'],['Песчаный остров среди мхов, где растут сосны и клюква.','Пясчаны востраў сярод імхоў, дзе растуць хвоі і журавіны.','A sandy island in the moss where pines and cranberries grow.'],['Весной сюда возвращаются журавли, и болото наполняется их голосами.','Увесну сюды вяртаюцца журавы, і балота напаўняецца іх галасамі.','Cranes return each spring and fill the bog with their voices.']],
+  ['viewpoint',['Песчаный карьер с озером','Пясчаны кар’ер з возерам','Sand quarry lake'],['Бирюзовая вода и высокие песчаные склоны напоминают морской берег.','Бірузовая вада і высокія пясчаныя схілы нагадваюць марскі бераг.','Turquoise water and high sandy slopes resemble a seashore.'],['С верхней кромки карьера озеро видно целиком.','З верхняга краю кар’ера возера відаць цалкам.','From the upper rim you can see the entire lake.']]
+];
+const RARE = [
+  ['abandoned',['Забытый бетонный дот','Забыты бетонны дот','Forgotten concrete pillbox'],['Толстый бетон, узкая амбразура и тишина соснового леса вокруг.','Тоўсты бетон, вузкая амбразура і цішыня хваёвага лесу вакол.','Thick concrete, a narrow embrasure and silent pine forest all around.']],
+  ['history',['Курганный могильник','Курганны могільнік','Ancient burial mounds'],['Десятки древних насыпей прячутся среди сосен и вереска.','Дзясяткі старажытных насыпаў хаваюцца сярод сосен і верасу.','Dozens of ancient mounds hide among pines and heather.']],
+  ['nature',['Затерянное лесное озеро','Згубленае лясное возера','Lost forest lake'],['Круглое озеро с тёмной водой не видно даже с ближайшей дороги.','Круглага возера з цёмнай вадой не відаць нават з найбліжэйшай дарогі.','This round, dark-water lake cannot be seen even from the nearest road.']],
+  ['abandoned',['Опустевший лесной хутор','Апусцелы лясны хутар','Deserted forest homestead'],['Одичавший сад всё ещё цветёт вокруг пустых деревянных домов.','Здзічэлы сад усё яшчэ цвіце вакол пустых драўляных хат.','A wild orchard still blossoms around the empty wooden houses.']],
+  ['history',['Валун-следовик','Валун-следавік','Legendary footprint stone'],['По легенде, углубление на камне оставил древний великан.','Паводле легенды, паглыбленне на камені пакінуў старажытны волат.','Legend says an ancient giant left the hollow in this stone.']],
+  ['viewpoint',['Забытая геодезическая вышка','Забытая геадэзічная вышка','Forgotten survey tower'],['Старая вышка поднимается над лесом; забираться наверх опасно.','Старая вышка ўзвышаецца над лесам; падымацца наверх небяспечна.','An old survey tower rises above the forest; climbing it is unsafe.']]
+];
+const DB = (() => {
+  const out = LANDMARKS.map((l,i)=>({id:i+1,cityId:l[0],region:CITY[l[0]].region,category:l[1],lat:l[2].toFixed(5),lon:l[3].toFixed(5),isSecret:!!l[4],approx:!!l[5],title:l[6],story:l[7]}));
+  for (let i = 36; i < 500; i++) {
+    const c = (i-36)%36, r = Math.floor((i-36)/36), city = CITIES[c], secret = r === 5;
+    const k = r > 5 ? r-1 : r;                                  // 12 regular rounds
+    const t = secret ? RARE[c%6] : TYPES[(k*5 + c*3)%16];       // no type repeats within a city
+    const spread = (r*137.508 + c*47)%360;
+    const deg = city.bear ? city.bear[0] + spread/360*(city.bear[1]-city.bear[0]) : spread;
+    const km = (city.id === 'minsk' ? 15 : 4) + ((r*37 + c*13)%110)/10, a = deg*Math.PI/180;
+    out.push({
+      id:i+1, cityId:city.id, region:city.region, category:t[0],
+      lat:(city.lat + km/111.2*Math.cos(a)).toFixed(5),
+      lon:(city.lon + km/(111.2*Math.cos(city.lat*Math.PI/180))*Math.sin(a)).toFixed(5),
+      isSecret:secret, approx:true, km:Math.round(km), dir:Math.round(deg/45)%8,
+      title:[`${t[1][0]} возле ${city.g[0]}`,`${t[1][1]} каля ${city.g[1]}`,`${t[1][2]} near ${city.n[2]}`],
+      story:t[secret ? 2 : 2 + (c+k)%2]
+    });
+  }
+  return out;
+})();
+const norm = s => s.toLowerCase().replace(/ё/g,'е').replace(/[’'ʼ`]/g,'');
+DB.forEach(p => p.hay = norm([...p.title,...p.story,...CITY[p.cityId].n,...REGIONS[p.region].n].join(' ')));
+const OPEN = DB.filter(p=>!p.isSecret), SECRET = DB.filter(p=>p.isSecret);
+const countBy = (arr,key,v) => arr.reduce((n,p)=>n+(p[key]===v),0);
+
+/* ───────── State ───────── */
+const store = {
+  get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v===null?d:v}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const arr = v => Array.isArray(v) ? v : [];
+const PAGES = ['home','catalog','cities','archive','saved'], CATS = ['nature','abandoned','viewpoint','history'];
+const CC = {nature:'#00f5a0',abandoned:'#ff9b7a',viewpoint:'#00d9f5',history:'#ffd166'};
+const BATCH = 20;
+let lang = store.get('secretkraina_lang',null);
+if (!(lang in LI)) { const l=(navigator.language||'ru').slice(0,2).toLowerCase(); lang = l==='be'?'by':l==='en'?'en':'ru'; }
+let page = 'home', lucky = null;
+let saved = arr(store.get('secretkraina_saved',[])).filter(id=>Number.isInteger(id)&&id>0&&id<=500);
+let done = arr(store.get('secretkraina_check',[]));
+const F = {q:'',region:'all',city:'all',cat:'all',shown:BATCH}, A = {city:'all',shown:BATCH};
+const t = k => T[k][LI[lang]], L = a => a[LI[lang]];
+const ico = id => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
+function spots(n){
+  if (lang==='en') return `${n} ${n===1?'spot':'spots'}`;
+  const f = lang==='ru' ? ['место','места','мест'] : ['месца','месцы','месцаў'], m=n%10, h=n%100;
+  return `${n} ${m===1&&h!==11?f[0]:m>1&&m<5&&(h<12||h>14)?f[1]:f[2]}`;
+}
+
+/* ───────── Location cards ───────── */
+function card(p, n=-1){
+  const on = saved.includes(p.id), c = CITY[p.cityId];
+  const note = p.km ? `≈ ${p.km} ${t('km')}, ${DIRS[LI[lang]][p.dir]} · ${t('approx')}` : p.approx ? t('approx') : '';
+  return `<article class="card glass${p.isSecret?' rare':''}${n>=0?' new':''}" style="--n:${Math.min(n,8)}">
+    <div class="head"><canvas class="city-crest-canvas" data-city="${c.id}" data-size="sm" aria-hidden="true"></canvas>
+      <div><h3>${L(p.title)}</h3><p class="place">${L(c.n)}, ${L(REGIONS[p.region].n)}</p></div>
+      <button class="save" data-save="${p.id}" aria-pressed="${on}" aria-label="${t('save')}">${ico('saved')}</button></div>
+    <div class="tags"><span class="tag" style="--c:${CC[p.category]}">${t(p.category)}</span>${p.isSecret?`<span class="tag" style="--c:#ffb703">${t('rare')}</span>`:''}</div>
+    <p class="story">${L(p.story)}</p>
+    <div class="gps"><div><code>${p.lat}, ${p.lon}</code>${note?`<small>${note}</small>`:''}</div><button class="btn" data-copy="${p.lat}, ${p.lon}">${ico('copy')}${t('copy')}</button></div>
+    <div class="links"><a class="btn" href="https://yandex.by/maps/?pt=${p.lon},${p.lat}&z=15&l=map" target="_blank" rel="noopener noreferrer" aria-label="${t('openMap')}: ${t('yandex')}">${ico('pinI')}${t('yandex')}</a>
+    <a class="btn" href="https://www.google.com/maps?q=${p.lat},${p.lon}" target="_blank" rel="noopener noreferrer" aria-label="${t('openMap')}: Google Maps">${ico('pinI')}Google Maps</a></div>
+  </article>`;
+}
+function fill(items, st, ids, mode){           // mode: 'fresh' | 'more' | 'quiet'
+  const list = $(ids[0]), from = mode==='more' ? st.shown-BATCH : 0, part = items.slice(from, st.shown);
+  const html = part.map((p,i)=>card(p, mode==='quiet'?-1:i)).join('');
+  if (mode==='more') list.insertAdjacentHTML('beforeend', html);
+  else list.innerHTML = html || `<div class="empty glass"><b>${t('none')}</b>${t('noneHint')}<br><button class="btn" data-reset>${t('reset')}</button></div>`;
+  $(ids[1]).innerHTML = `${t('found')}: <b>${items.length}</b> · ${t('shown')} ${Math.min(st.shown,items.length)}`;
+  $(ids[2]).hidden = st.shown >= items.length;
+}
+function catalog(mode='fresh'){
+  if (mode==='fresh') F.shown = BATCH;
+  const words = norm(F.q).split(/\s+/).filter(Boolean);
+  const res = OPEN.filter(p => (F.region==='all'||p.region===F.region) && (F.city==='all'||p.cityId===F.city) && (F.cat==='all'||p.category===F.cat) && words.every(w=>p.hay.includes(w)));
+  $('#qx').hidden = !F.q;
+  fill(res, F, ['#cList','#cCount','#cMore'], mode);
+}
+function archive(mode='fresh'){
+  if (mode==='fresh') A.shown = BATCH;
+  fill(SECRET.filter(p=>A.city==='all'||p.cityId===A.city), A, ['#aList','#aCount','#aMore'], mode);
+}
+function renderSaved(){
+  $('#sList').innerHTML = saved.length ? saved.map(id=>card(DB[id-1])).join('')
+    : `<div class="empty glass"><b>${t('emptyT')}</b>${t('emptyP')}<br><button class="btn" data-go="catalog">${t('toCatalog')}</button></div>`;
+}
+const opt = (v,s) => `<option value="${v}">${s}</option>`;
+function citySelect(sel, region, value){
+  const groups = Object.keys(REGIONS).filter(r=>region==='all'||r===region);
+  const opts = r => CITIES.filter(c=>c.region===r).map(c=>opt(c.id,L(c.n))).join('');
+  sel.innerHTML = opt('all',t('allCities')) + (region==='all' ? groups.map(r=>`<optgroup label="${L(REGIONS[r].n)}">${opts(r)}</optgroup>`).join('') : opts(region));
+  sel.value = value;
+}
+function filters(){
+  $('#fRegion').innerHTML = opt('all',t('allRegions')) + Object.keys(REGIONS).map(r=>opt(r,L(REGIONS[r].n))).join('');
+  $('#fRegion').value = F.region;
+  citySelect($('#fCity'), F.region, F.city);
+  $('#pills').innerHTML = ['all',...CATS].map(c=>`<button data-cat="${c}" aria-pressed="${F.cat===c}">${t(c)}</button>`).join('');
+}
+function openCatalog(region, city='all'){
+  Object.assign(F,{q:'',region,city,cat:'all'});
+  $('#q').value = '';
+  filters(); catalog(); go('catalog');
+}
+
+/* ───────── Map of Belarus: shared borders in real lon/lat ───────── */
+const ARC = {
+  LV:[[26.2,55.02],[26.59,55.17],[26.55,55.4],[26.49,55.62],[26.75,55.68],[27.1,55.78],[27.6,55.86],[28.18,56.17],[28.75,55.95],[29.23,55.92],[29.37,55.67],[29.9,55.79],[30.25,55.82],[30.87,55.55],[30.97,55.08],[30.76,54.81],[31.1,54.45]],
+  ME:[[31.1,54.45],[31.38,54.16],[31.79,53.97],[31.73,53.79],[32.1,53.78],[32.41,53.62],[32.69,53.35],[32.3,53.13],[31.8,53.1],[31.4,53.12]],
+  GO:[[31.4,53.12],[31.31,53.07],[31.54,52.74],[31.6,52.3],[31.79,52.1],[30.93,52.04],[30.62,51.82],[30.56,51.32],[30.16,51.42],[29.7,51.45],[29.25,51.37],[28.99,51.6],[28.62,51.43],[28.24,51.57],[27.7,51.585]],
+  BR:[[27.7,51.585],[27.2,51.63],[26.34,51.83],[25.33,51.91],[24.55,51.89],[24,51.62],[23.6,51.5],[23.55,51.75],[23.62,52.08],[23.2,52.3],[23.2,52.49],[23.6,52.6],[23.8,52.69]],
+  GR:[[23.8,52.69],[23.93,52.95],[23.8,53.25],[23.6,53.6],[23.5,53.93],[24.1,53.95],[24.45,53.91],[24.85,54.12],[25.54,54.28],[25.7,54.3],[25.55,54.55],[25.77,54.85],[26.2,55.02]],
+  a:[[26.2,55.02],[26.35,54.9]],
+  b:[[26.35,54.9],[26.7,55],[27.2,54.95],[27.6,54.8],[28.1,54.6],[28.7,54.62],[29.1,54.5],[29.45,54.3]],
+  c:[[29.45,54.3],[29.9,54.33],[30.4,54.42],[30.7,54.4],[31.1,54.45]],
+  d:[[29.45,54.3],[29.35,54],[29.2,53.75],[28.75,53.65],[28.4,53.45],[28.45,53.1],[28.2,52.85],[28.35,52.62]],
+  e:[[28.35,52.62],[28.9,52.75],[29.5,52.95],[29.9,53.13],[30.4,53.2],[31,53.15],[31.4,53.12]],
+  f:[[27.35,52.5],[27.8,52.55],[28.35,52.62]],
+  g:[[26.4,53.35],[26.5,53.05],[26.65,52.85],[27.1,52.7],[27.35,52.5]],
+  h:[[27.35,52.5],[27.3,52.2],[27.45,51.95],[27.7,51.585]],
+  k:[[26.35,54.9],[26.6,54.6],[26.6,54.3],[26.4,54.1],[26.4,53.75],[26.4,53.35]],
+  m:[[23.8,52.69],[24.4,52.85],[24.9,52.95],[25.4,52.98],[25.8,53.25],[26.4,53.35]]
+};
+const SHAPES = {vitebsk:'LV -c -b -a',mogilev:'ME -e -d c',gomel:'GO -h f e',brest:'BR m g h',grodno:'GR a k -m',minsk:'b d -f -g -k'};
+const RIVERS = [
+  [[30.9,55.56],[30.55,55.42],[30.2,55.19],[29.46,55.05],[29.1,55.3],[28.77,55.49],[28.2,55.57],[27.94,55.78],[27.4,55.82]],
+  [[30.85,54.7],[30.42,54.51],[30.29,54.21],[30.33,53.9],[30.25,53.52],[30.05,53.09],[30.03,52.89],[30.25,52.55],[30.39,52.36],[30.8,51.95]],
+  [[25.4,51.91],[26.1,52.1],[27,52.15],[27.73,52.07],[28.49,52.13],[29.25,52.05],[29.5,51.8],[30,51.47]],
+  [[28.2,54.75],[28.51,54.23],[28.99,53.84],[29.23,53.14],[29.73,52.63],[30.25,52.55]],
+  [[26.9,53.45],[26.2,53.8],[25.6,53.87],[25,53.6],[24.54,53.41],[23.83,53.68],[23.9,53.93]],
+  [[31.7,53.7],[31.1,53.45],[30.98,52.9],[31.01,52.42],[30.8,51.95]]
+];
+const px = ([lon,lat]) => [(lon-23)*70+10, (56.25-lat)*118.2+8];
+const line = pts => pts.map(p=>px(p).map(v=>v.toFixed(1)).join(' ')).join('L');
+const LABEL = {minsk:[0,38,'middle'],brest:[22,7,'start'],grodno:[24,7,'start'],vitebsk:[0,38,'middle'],mogilev:[0,38,'middle'],gomel:[-22,7,'end']};
+function drawMap(){
+  const join = s => 'M' + line(s.split(' ').flatMap(k=>k[0]==='-'?[...ARC[k.slice(1)]].reverse():ARC[k])) + 'Z';
+  const border = join('LV ME GO BR GR');
+  $('#map').innerHTML = `<svg viewBox="0 0 700 596" role="group" aria-label="${t('mapLabel')}">
+    <path class="halo" d="${border}"/>
+    ${Object.keys(SHAPES).map(r=>`<g class="rgn" role="button" tabindex="0" data-region="${r}" aria-label="${L(REGIONS[r].n)}"><path class="reg" d="${join(SHAPES[r])}"/></g>`).join('')}
+    ${RIVERS.map(r=>`<path class="river" d="M${line(r)}"/>`).join('')}
+    <path class="outline" d="${border}"/>
+    ${CITIES.map(c=>{const [x,y]=px([c.lon,c.lat]);return `<circle class="dot" cx="${x}" cy="${y}" r="2.6"/>`}).join('')}
+    ${Object.keys(REGIONS).map(r=>{const c=CITY[REGIONS[r].hub],[x,y]=px([c.lon,c.lat]),l=LABEL[r];
+      return `<g class="pin" data-region="${r}" transform="translate(${x} ${y})"><circle r="32" fill="transparent"/><circle class="ring" r="14"/><circle r="11" fill="rgba(0,245,160,.22)"/><circle class="core" r="6.5"/><text x="${l[0]}" y="${l[1]}" text-anchor="${l[2]}">${L(c.n)}</text></g>`}).join('')}
+  </svg>`;
+}
+let picking = 0;
+function pickRegion(r){
+  if (picking) return;
+  $$('[data-region]').forEach(e=>{const on=e.dataset.region===r; e.classList.toggle('hl',on); const p=e.querySelector('.reg'); if(p) p.classList.toggle('hl',on);});
+  picking = setTimeout(()=>{ picking=0; openCatalog(r); setTimeout(()=>$$('.hl').forEach(e=>e.classList.remove('hl')),300); }, 320);
+}
+
+/* ───────── Static sections ───────── */
+function sections(){
+  $('#stats').innerHTML = Object.keys(REGIONS).map(r=>{const n=countBy(OPEN,'region',r);
+    return `<button class="stat glass" data-region="${r}"><b>${n}</b><span>${L(REGIONS[r].n)}</span><small>${t('cities')}: ${countBy(CITIES,'region',r)}</small></button>`}).join('');
+  $('#cityGroups').innerHTML = Object.keys(REGIONS).map(r=>`<h2>${L(REGIONS[r].n)}</h2><div class="cities">${CITIES.filter(c=>c.region===r).map(c=>
+    `<button class="city glass" data-city-open="${c.id}"><canvas class="city-crest-canvas" data-city="${c.id}" data-size="lg" aria-hidden="true"></canvas><b>${L(c.n)}</b><i>${[...new Set(c.n)].filter(n=>n!==L(c.n)).join(' · ')||'&nbsp;'}</i><span>${spots(countBy(OPEN,'cityId',c.id))}</span><small>${t('inArchive')}: ${countBy(SECRET,'cityId',c.id)}</small></button>`).join('')}</div>`).join('');
+  $('#check').innerHTML = CHECK.map((c,i)=>`<li><label class="glass"><input type="checkbox" data-check="${i}"${done.includes(i)?' checked':''}><span>${L(c)}</span></label></li>`).join('');
+  $('#sos').innerHTML = [['101','fire'],['102','police'],['103','amb']].map(s=>`<a class="glass" href="tel:${s[0]}"><b>${s[0]}</b>${t(s[1])}</a>`).join('');
+  $$('#nav button').forEach(b=>b.remove());
+  $('#nav').insertAdjacentHTML('beforeend', PAGES.map(p=>`<button data-go="${p}">${ico(p)}<span>${t(p)}</span></button>`).join(''));
+}
+function markNav(){
+  $$('#nav button').forEach(b=>b.dataset.go===page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('#ind').style.transform = `translate3d(${PAGES.indexOf(page)*100}%,0,0)`;
+  const nav=$('.nav'), b=$('#nav [aria-current]');
+  nav.scrollTo({left:b.offsetLeft-(nav.clientWidth-b.offsetWidth)/2,behavior:still.matches?'auto':'smooth'});
+}
+function applyLang(){
+  document.documentElement.lang = lang==='by' ? 'be' : lang;
+  document.title = 'Secret Kraina — ' + t('homeTitle');
+  $$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $$('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
+  $$('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
+  $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+  sections(); drawMap(); filters(); citySelect($('#aCity'),'all',A.city);
+  catalog('quiet'); archive('quiet'); renderSaved();
+  if (lucky) $('#lucky').innerHTML = card(lucky);
+  markNav();
+}
+
+/* ───────── Navigation ───────── */
+let swap = 0;
+function go(to, push=true){
+  if (!PAGES.includes(to)) to = 'home';
+  if (to==='saved') renderSaved();
+  if (to===page) { scrollTo({top:0,behavior:still.matches?'auto':'smooth'}); return; }
+  page = to; markNav();
+  if (push) try{history.pushState(null,'','#'+to)}catch(e){}
+  const old = $('.page.on'); if (old) old.classList.add('out');
+  clearTimeout(swap);
+  swap = setTimeout(()=>{
+    $$('.page').forEach(p=>p.classList.remove('on','out'));
+    window.scrollTo(0,0);
+    $('#p-'+page).classList.add('on');
+  }, still.matches?0:130);
+}
+addEventListener('popstate',()=>go(location.hash.slice(1)||'home',false));
+
+/* ───────── Actions ───────── */
+let toastT;
+function toast(s){const e=$('#toast');e.textContent=s;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1900)}
+function copyFallback(s){
+  const a=document.createElement('textarea');a.value=s;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(a);a.focus({preventScroll:true});a.select();a.setSelectionRange(0,s.length);
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  a.remove();return ok;
+}
+async function copy(s){
+  let ok=false;
+  try{ if(navigator.clipboard&&isSecureContext){await navigator.clipboard.writeText(s);ok=true} }catch(e){}
+  toast(t(ok||copyFallback(s)?'copied':'copyFail'));
+}
+function toggleSave(id){
+  const on=!saved.includes(id);
+  saved = on ? [id,...saved] : saved.filter(x=>x!==id);
+  store.set('secretkraina_saved',saved);
+  $$(`[data-save="${id}"]`).forEach(b=>b.setAttribute('aria-pressed',on));
+  renderSaved(); toast(t(on?'savedOn':'savedOff'));
+}
+let turns=0;
+function roulette(){
+  let p; do p=DB[Math.floor(Math.random()*DB.length)]; while(p===lucky);
+  lucky=p; turns+=540;
+  $('#spin svg').style.transform=`rotate(${turns}deg)`;
+  $('#lucky').innerHTML=card(p,0);
+  requestAnimationFrame(()=>{
+    const r=$('#lucky').getBoundingClientRect();
+    if(r.bottom>innerHeight-95) scrollBy({top:r.bottom-innerHeight+105,behavior:still.matches?'auto':'smooth'});
+  });
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go],[data-lang],[data-save],[data-copy],[data-region],[data-city-open],[data-cat],[data-reset]');
+  if(!b) return; const d=b.dataset;
+  if(d.go) go(d.go);
+  else if(d.lang){ if(d.lang!==lang){lang=d.lang;store.set('secretkraina_lang',lang);applyLang()} }
+  else if(d.save) toggleSave(+d.save);
+  else if(d.copy) copy(d.copy);
+  else if(d.region) pickRegion(d.region);
+  else if(d.cityOpen) openCatalog(CITY[d.cityOpen].region,d.cityOpen);
+  else if(d.cat){ F.cat=d.cat; $$('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',x===b)); catalog(); }
+  else if('reset' in d) openCatalog('all');
+});
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('g.rgn')){e.preventDefault();pickRegion(e.target.dataset.region)}
+});
+$('#spin').onclick=roulette;
+let typing;
+$('#q').oninput=e=>{F.q=e.target.value;$('#qx').hidden=!F.q;clearTimeout(typing);typing=setTimeout(catalog,130)};
+$('#qx').onclick=()=>{clearTimeout(typing);F.q=$('#q').value='';catalog();$('#q').focus()};
+$('#fRegion').onchange=e=>{F.region=e.target.value;F.city='all';citySelect($('#fCity'),F.region,'all');catalog()};
+$('#fCity').onchange=e=>{F.city=e.target.value;catalog()};
+$('#aCity').onchange=e=>{A.city=e.target.value;archive()};
+$('#cMore').onclick=()=>{F.shown+=BATCH;catalog('more')};
+$('#aMore').onclick=()=>{A.shown+=BATCH;archive('more')};
+$('#check').onchange=e=>{const i=+e.target.dataset.check;done=e.target.checked?[...done,i]:done.filter(x=>x!==i);store.set('secretkraina_check',done)};
+
+/* ───────── Waving flag ───────── */
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+const newCanvas = (w,h) => {const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+const flag = (() => {
+  const canvas=$('#flag'); canvas.width=50*dpr; canvas.height=32*dpr;
+  const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
+  const FW=48, FH=24, n=Math.floor(FW*dpr), off=newCanvas(n,FH*dpr), o=off.getContext('2d');
+  o.scale(dpr,dpr);
+  o.fillStyle='#d22730'; o.fillRect(0,0,FW,FH*2/3);
+  o.fillStyle='#00965e'; o.fillRect(0,FH*2/3,FW,FH/3);
+  const OW=7; o.fillStyle='#fff'; o.fillRect(0,0,OW,FH);
+  const rh=(x,y,rx,ry,c)=>{o.fillStyle=c;o.beginPath();o.moveTo(x,y-ry);o.lineTo(x+rx,y);o.lineTo(x,y+ry);o.lineTo(x-rx,y);o.fill()};
+  const red='#d22730';
+  for(let i=0;i<3;i++){ const y=4+i*8;
+    rh(OW/2,y,2.9,3.7,red); rh(OW/2,y,1.75,2.25,'#fff'); rh(OW/2,y,.95,1.25,red); }
+  for(let i=0;i<=3;i++){ const y=i*8; rh(0,y,1.5,1.9,red); rh(OW,y,1.5,1.9,red); rh(OW/2,y,.6,.8,red); }
+  o.fillStyle=red; o.fillRect(0,0,.35,FH); o.fillRect(OW-.35,0,.35,FH);
+  const pole=Math.round(1.5*dpr);
+  return now => {
+    const time=still.matches?900:now;
+    ctx.clearRect(0,0,50,32);
+    const w=1/dpr;
+    for(let i=0;i<n;i++){
+      const x=i/dpr, u=x/FW, amp=2.7*Math.pow(u,.8), ph=x*.19-time*.0046;
+      const dy=Math.sin(ph)*amp+Math.sin(ph*.53+1.1)*amp*.35;
+      ctx.drawImage(off,i,0,1,off.height,(i+pole)/dpr,4+dy,w,FH);
+    }
+    ctx.globalCompositeOperation='source-atop';
+    for(let i=0;i<n;i++){
+      const x=i/dpr, u=x/FW, s=Math.cos(x*.19-time*.0046)*Math.min(1,.15+u*1.5);
+      ctx.fillStyle=s>0?`rgba(255,255,255,${(s*.25).toFixed(3)})`:`rgba(0,0,0,${(-s*.32).toFixed(3)})`;
+      ctx.fillRect((i+pole)/dpr,0,w,32);
+    }
+    ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle='#c8d2d8'; ctx.fillRect(0,2.5,pole/dpr,29);
+  };
+})();
+
+/* ───────── Heraldic renderer: 100 × 120 vector space ───────── */
+const SHIELD='M4 4H96V64C96 90 76 107 50 117C24 107 4 90 4 64Z', INNER='M11 11H89V63C89 85 72 100 50 109C28 100 11 85 11 63Z';
+const P2={}; const path=d=>P2[d]||(P2[d]=new Path2D(d));
+const DK='#0d1722';
+function brush(g,mono){
+  const col=c=>mono?(c===DK?mono[1]:mono[0]):c;
+  const b={g,
+    f(d,c){g.fillStyle=col(c);g.fill(path(d))},
+    s(d,c,w=4){g.strokeStyle=col(c);g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.stroke(path(d))},
+    o(x,y,r,c){g.fillStyle=col(c);g.beginPath();g.arc(x,y,r,0,7);g.fill()},
+    r(x,y,r,c,w){g.strokeStyle=col(c);g.lineWidth=w;g.beginPath();g.arc(x,y,r,0,7);g.stroke()},
+    at(x,y,sc,rot,fn){g.save();g.translate(x,y);g.rotate(rot);g.scale(sc,sc);g.translate(-50,-56);fn();g.restore()},
+    star(x,y,r,c){g.fillStyle=col(c);g.beginPath();for(let i=0;i<10;i++){const q=i%2?r*.42:r,a=-Math.PI/2+i*Math.PI/5;g.lineTo(x+q*Math.cos(a),y+q*Math.sin(a))}g.fill()},
+    rays(x,y,r1,r2,n,c,w){g.strokeStyle=col(c);g.lineWidth=w;g.lineCap='round';g.beginPath();for(let i=0;i<n;i++){const a=i*2*Math.PI/n;g.moveTo(x+r1*Math.cos(a),y+r1*Math.sin(a));g.lineTo(x+r2*Math.cos(a),y+r2*Math.sin(a))}g.stroke()}
+  };
+  return b;
+}
+const SYM={
+  tower(b,c){b.f('M33 86V46H28V28H36V35H45V28H55V35H64V28H72V46H67V86Z',c);b.f('M43 86V71a7 7 0 0 1 14 0V86Z',DK);b.f('M47 50h6v9h-6Z',DK);b.s('M33 46H67',DK,2)},
+  gate(b,c){b.f('M18 86V52H15V41H20V45H24V41H28V45H32V41H36V56H39V37H36V25H42V30H47V25H53V30H58V25H64V37H61V56H64V41H68V45H72V41H76V45H80V41H85V52H82V86Z',c);b.f('M42 86V72a8 8 0 0 1 16 0V86Z',DK);b.f('M47.500 42h5v9h-5ZM24 58h4v8h-4ZM72 58h4v8h-4Z',DK)},
+  bow(b,c){b.s('M20 64C24 30 38 32 50 38C62 32 76 30 80 64',c,6);b.s('M20 64L50 76L80 64',c,2);b.s('M50 90V28',c,4);b.f('M50 15L60 33H40Z',c);b.s('M42 92L50 84L58 92',c,4)},
+  key(b,c){b.r(50,28,9,c,5);b.s('M50 38V88M50 86H62M50 76H60',c,5)},
+  ship(b,c){b.f('M18 68H82L71 86H30Z',c);b.s('M50 20V68M31 32V68M69 32V68',c,3);b.f('M53 22C66 32 68 46 64 60H53ZM47 24C36 34 34 48 36 60H47Z',c);b.f('M28 34C20 42 18 52 20 62H28ZM72 34C79 42 82 52 80 62H72Z',c);b.f('M50 14L64 18L50 23Z',R)},
+  sword(b,c){b.f('M46.500 26L50 16L53.500 26V68H46.500Z',c);b.f('M34 68H66V74H34Z',c);b.f('M47 74H53V88H47Z',c);b.o(50,90,4.500,c)},
+  cross(b,c){b.at(50,56,.95,.6,()=>SYM.sword(b,W));b.f('M44 18H56V36H74V48H56V92H44V48H26V36H44Z',c)},
+  crescent(b,c){b.f('M20 56A30 30 0 0 0 80 56A30 17 0 0 1 20 56Z',c);b.f('M46 18H54V30H66V38H54V66H46V38H34V30H46Z',Y)},
+  stag(b,c){b.f('M41 58L30 53L38 64L50 96L62 64L70 53L59 58L55 52H45Z',c);b.s('M45 54C32 48 24 38 23 22M29 40L17 35M35 47L37 33M55 54C68 48 76 38 77 22M71 40L83 35M65 47L63 33',c,4.500);b.f('M47.500 15H52.500V23H60V28H52.500V42H47.500V28H40V23H47.500Z',W);b.o(45,66,2,DK);b.o(55,66,2,DK)},
+  cat(b,c,mane){if(mane){b.rays(50,56,22,34,16,c,9)}b.f(mane?'M31 40L38 33L44 40H56L62 33L69 40L70 62L50 82L30 62Z':'M24 22L39 40Q50 36 61 40L76 22L78 60L86 72L68 78L50 92L32 78L14 72L22 60Z',c);b.o(40,54,3.500,DK);b.o(60,54,3.500,DK);b.f('M44 65H56L50 72Z',DK);b.s('M50 72V77M43 80Q50 76 57 80',DK,2.500)},
+  lion(b,c){SYM.cat(b,c,1)},
+  lynx(b,c){SYM.cat(b,c)},
+  lida(b,c){b.at(31,58,.44,0,()=>SYM.lion(b,c));b.at(69,58,.6,.65,()=>SYM.key(b,c));b.at(69,58,.6,-.65,()=>SYM.key(b,c))},
+  wolf(b,c){b.f('M22 18L40 40H60L78 18L80 56L66 70L57 92H43L34 70L20 56Z',c);b.f('M34 52L45 58L36 61ZM66 52L55 58L64 61Z',DK);b.f('M44 82H56L50 91Z',DK);b.s('M50 62V80',DK,2)},
+  bear(b,c){b.o(30,34,10,c);b.o(70,34,10,c);b.o(50,56,29,c);b.o(50,67,13,BR);b.f('M44 61H56L50 68Z',DK);b.o(39,50,3.500,Y);b.o(61,50,3.500,Y);b.s('M50 68V74',DK,2.500)},
+  eagle(b,c){b.f('M50 42C42 28 28 26 13 28C18 35 16 40 19 46C23 48 21 55 26 59C30 59 32 66 39 65L45 62L39 86L50 98L61 86L55 62L61 65C68 66 70 59 74 59C79 55 77 48 81 46C84 40 82 35 87 28C72 26 58 28 50 42Z',c);b.o(50,30,9,c);b.f('M43 27L31 32L43 35Z',Y);b.f('M42 21L41 12L46 16L50 10L54 16L59 12L58 21Z',Y);b.o(48,29,1.800,W)},
+  person(b,c,robe){b.r(50,28,13,Y,2.500);b.o(50,28,8.500,c);b.f('M50 38C62 38 64 48 70 88H30C36 48 38 38 50 38Z',robe||c);b.s('M40 50Q50 62 60 50',DK,2.500)},
+  mary(b,c){b.at(22,48,.36,0,()=>SYM.angel(b,W));b.at(78,48,.36,0,()=>SYM.angel(b,W));SYM.person(b,c,S);b.f('M20 88Q28 78 36 86Q43 78 50 86Q57 78 64 86Q72 78 80 88L50 98Z',W)},
+  saints(b,c){b.at(33,58,.7,0,()=>SYM.person(b,c));b.at(67,58,.7,0,()=>SYM.person(b,W))},
+  angel(b,c){b.f('M44 44C34 24 20 22 14 26C16 44 20 60 40 70ZM56 44C66 24 80 22 86 26C84 44 80 60 60 70Z',c);b.r(50,27,12,Y,2.500);b.o(50,28,8,c);b.f('M50 38L64 90H36Z',c);b.s('M64 84V40M58 74H70',Y,3.500)},
+  horse(b,c){b.f('M36 92C34 68 46 62 45 52L33 59L25 50L42 31L45 18L55 27C72 34 76 58 68 92Z',c);b.o(44,38,2.500,DK);b.s('M58 34C68 44 70 58 66 74',DK,2.500);b.f('M58 58C66 44 76 40 86 42C84 58 78 70 64 76Z',Y)},
+  halo(b,c){b.rays(50,38,19,27,16,Y,3);b.o(50,38,17,Y);b.o(50,38,11,c);b.f('M39 38Q39 58 50 60Q61 58 61 38Z',c);b.f('M20 76H70L80 79.500L70 83H20Z',R);b.f('M28 70H33V89H28Z',Y)},
+  hex(b,c){b.s('M50 20L78 38V72L50 90L22 72V38Z',c,5);[[50,20],[78,38],[78,72],[50,90],[22,72],[22,38]].forEach(p=>b.o(p[0],p[1],5.500,W));b.at(50,57,.5,0,()=>SYM.flame(b,c))},
+  flame(b,c){b.f('M50 14C64 32 76 46 71 66A22 22 0 0 1 29 66C27 52 38 48 40 34C47 40 50 28 50 14Z',c);b.f('M50 50C58 60 62 66 59 75A10 10 0 0 1 41 75C39 66 47 62 50 50Z',R)},
+  eye(b,c){b.rays(50,54,34,42,18,c,3);b.f('M50 20L82 78H18Z',c);b.f('M30 62Q50 42 70 62Q50 80 30 62Z',W);b.o(50,61,7.500,B);b.o(50,61,3.200,DK)},
+  crane(b,c){b.s('M44 58C30 48 50 36 38 24',c,5);b.o(37,24,5,c);b.f('M34 21L17 24L34 28Z',Y);b.f('M38 52C54 44 74 52 84 72C66 74 46 74 38 62Z',c);b.f('M70 60L86 78L62 72Z',DK);b.s('M54 72V94M61 72V84L55 88',c,3);b.o(38,19,3,R)},
+  logs(b,c){b.s('M22 80L78 40M22 40L78 80',c,9);b.s('M50 16V92',K,7);b.s('M34 30H66M38 42H62',K,3);b.o(22,80,4,Y);b.o(78,80,4,Y)},
+  wheat(b,c){const ear=()=>{b.s('M50 92V30',c,3);for(let y=26;y<62;y+=11)b.f(`M50 ${y+12}C38 ${y+10} 37 ${y} 41 ${y-6}C48 ${y-3} 50 ${y+4} 50 ${y+12}C50 ${y+4} 52 ${y-3} 59 ${y-6}C63 ${y} 62 ${y+10} 50 ${y+12}Z`,c)};b.at(34,57,.82,-.32,ear);b.at(66,57,.82,.32,ear);ear();b.s('M38 76H62',R,5)},
+  oak(b,c){b.s('M50 96V28',c,4);b.f('M50 14C60 16 62 26 58 31C70 28 76 38 68 46C80 46 82 58 70 62C76 72 64 80 50 78C36 80 24 72 30 62C18 58 20 46 32 46C24 38 30 28 42 31C38 26 40 16 50 14Z',c);b.s('M50 74V28M50 48L62 40M50 48L38 40M50 64L64 56M50 64L36 56',G,2.500)},
+  gear(b,c){b.rays(50,56,24,33,10,c,9);b.o(50,56,26,c);b.o(50,56,15,DK);b.star(50,57,12,c)},
+  wheel(b,c){b.r(50,57,28,c,7);b.rays(50,57,7,26,8,c,3.500);b.o(50,57,8,c);b.f('M8 88H92V93H8Z',Y)},
+  crystal(b,c){b.f('M50 16L68 36L62 82H38L32 36Z',c);b.f('M28 48L38 56L36 84H24L18 58ZM72 48L82 58L76 84H64L62 56Z',S);b.s('M50 16V82M32 36L50 44L68 36',B,2)},
+  book(b,c){b.f('M50 50C40 42 26 42 18 46V86C28 82 40 82 50 90C60 82 72 82 82 86V46C74 42 60 42 50 50Z',c);b.s('M50 50V89M26 56Q34 54 42 58M26 66Q34 64 42 68M58 58Q66 54 74 56M58 68Q66 64 74 66',DK,2.500)},
+  anchor(b,c){b.r(50,24,7,c,4.500);b.s('M50 32V80M34 41H66',c,6);b.s('M22 60C24 78 36 84 50 84C64 84 76 78 78 60',c,6);b.f('M14 64L22 50L32 64ZM86 64L78 50L68 64Z',c)},
+  sun(b,c){b.rays(50,48,25,36,16,c,4);b.o(50,48,20,c);b.o(43,45,2.200,BR);b.o(57,45,2.200,BR);b.s('M42 54Q50 61 58 54',BR,2.500)},
+  crown(b,c){b.f('M24 66L16 32L35 47L50 24L65 47L84 32L76 66Z',c);b.f('M24 70H76V79H24Z',c);[[16,30],[50,21],[84,30]].forEach(p=>b.o(p[0],p[1],5,W));[[36,74.500],[50,74.500],[64,74.500]].forEach(p=>b.o(p[0],p[1],2.800,R))}
+};
+function wavesBase(b,c2){
+  b.f('M0 78Q9 71 18 78T36 78T54 78T72 78T90 78T108 78V125H0Z',c2);
+  b.s('M0 86Q9 79 18 86T36 86T54 86T72 86T90 86T108 86M0 95Q9 88 18 95T36 95T54 95T72 95T90 95T108 95',W,2.500);
+}
+function paintField(b,[f1,f2,div,,,extra]){
+  const g=b.g; g.fillStyle=f1; g.fillRect(0,0,100,120);
+  if(div==='pale') b.f('M50 0H100V120H50Z',f2);
+  if(div==='fess') b.f('M0 60H100V120H0Z',f2);
+  if(div==='chief'){b.f('M0 24H100V120H0Z',f2)}
+  if(div==='bend') b.f('M100 8V120H4Z',f2);
+  if(div==='stripes') b.f('M50 0H100V24H50ZM50 40H100V56H50ZM50 72H100V88H50ZM50 104H100V120H50Z',f2);
+  if(div==='hills') b.f('M0 90Q22 68 42 84Q62 62 100 88V120H0Z',f2===f1?'#0a5c35':f2);
+  if(div==='waves') wavesBase(b,f2);
+  if(extra==='sun'){b.rays(50,30,11,18,12,Y,2.500);b.o(50,30,9,Y)}
+}
+function metal(g,gold){
+  const m=g.createLinearGradient(0,0,100,120);
+  (gold?['#fff0b3','#d19a25','#fbe08a','#94650f','#e9bd4c']:['#ffffff','#98a7b3','#edf3f7','#6b7a86','#ccd6dd']).forEach((c,i)=>m.addColorStop(i/4,c));
+  return m;
+}
+const SIZE={sm:[34,40],lg:[56,66]}, FACES={};
+function faces(id,size){
+  const key=id+size; if(FACES[key]) return FACES[key];
+  const [w,h]=SIZE[size], fw=w*.91, cr=CITY[id].crest, gold=![S,Y].includes(cr[0]);
+  const make=fn=>{const c=newCanvas(fw*dpr,h*dpr),g=c.getContext('2d');g.scale(c.width/100,c.height/120);fn(g);return c};
+  const front=make(g=>{
+    g.fillStyle=metal(g,gold); g.fill(path(SHIELD));
+    g.save(); g.clip(path(INNER));
+    const b=brush(g); paintField(b,cr);
+    const lift=cr[2]==='waves'?-7:0, sc=cr[2]==='waves'?.86:cr[5]==='crown'?.84:.93;
+    b.at(50,(cr[5]==='crown'?61:56)+lift,sc,0,()=>SYM[cr[3]](b,cr[4]));
+    if(cr[5]==='crown') b.at(50,26,.3,0,()=>SYM.crown(b,Y));
+    if(cr[5]==='stars') [27,50,73].forEach(x=>b.star(x,21,5.500,Y));
+    const sh=g.createLinearGradient(0,0,100,110); sh.addColorStop(0,'rgba(255,255,255,.2)'); sh.addColorStop(.45,'rgba(255,255,255,0)'); sh.addColorStop(1,'rgba(0,0,0,.26)');
+    g.fillStyle=sh; g.fillRect(0,0,100,120); g.restore();
+    g.strokeStyle='rgba(0,0,0,.45)'; g.lineWidth=1.600; g.stroke(path(INNER));
+  });
+  const back=make(g=>{
+    g.fillStyle=metal(g,gold); g.fill(path(SHIELD));
+    g.save(); g.clip(path(INNER)); g.fillStyle=gold?'rgba(105,66,4,.3)':'rgba(38,52,64,.3)'; g.fillRect(0,0,100,120);
+    const mono=gold?['#8a5f12','#f4d67c']:['#5b6b78','#e7eef3'], hi=gold?['#ffe9a0','#ffe9a0']:['#ffffff','#ffffff'];
+    let b=brush(g,hi); b.at(51.500,57.500,.86,0,()=>SYM[cr[3]](b,cr[4]));
+    b=brush(g,mono); b.at(50,56,.86,0,()=>SYM[cr[3]](b,cr[4])); g.restore();
+    g.strokeStyle=gold?'#7d560f':'#5a6975'; g.lineWidth=1.800; g.stroke(path(INNER));
+  });
+  const edge=make(g=>{const m=g.createLinearGradient(0,0,0,120);(gold?['#f6d778','#a87415','#e0b244','#6f4a0a']:['#eef3f6','#7f8e9a','#c3ced6','#4d5a65']).forEach((c,i)=>m.addColorStop(i/3,c));g.fillStyle=m;g.fill(path(SHIELD))});
+  return FACES[key]={front,back,edge,fw};
+}
+const sheen=(()=>{const c=newCanvas(64,8),g=c.getContext('2d'),l=g.createLinearGradient(0,0,64,0);l.addColorStop(0,'rgba(255,255,255,0)');l.addColorStop(.5,'rgba(255,255,255,.62)');l.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=l;g.fillRect(0,0,64,8);return c})();
+const TURN=9000;
+function drawCrest(el,now){
+  const id=el.dataset.city, size=el.dataset.size, [cssW,cssH]=SIZE[size];
+  if(!el._ctx){el.width=cssW*dpr;el.height=cssH*dpr;el._ctx=el.getContext('2d');el._ctx.scale(dpr,dpr)}
+  const g=el._ctx, f=faces(id,size), ang=still.matches?.3:(now/TURN*Math.PI*2+CITY[id].i*.42)%(Math.PI*2);
+  const c=Math.cos(ang), s=Math.sin(ang), ac=Math.abs(c), th=cssW*.1, w=Math.max(f.fw*ac,.8), cx=cssW/2, dir=c>=0?1:-1;
+  g.clearRect(0,0,cssW,cssH);
+  const n=Math.ceil(Math.abs(s)*th*dpr)+1;                 // extruded metal rim, back to front
+  for(let i=0;i<n;i++){const q=n===1?0:i/(n-1)-.5; g.drawImage(f.edge,cx+q*s*th*dir-w/2,0,w,cssH)}
+  if(ac>.02) g.drawImage(c>=0?f.front:f.back,cx+s*th/2*dir-w/2,0,w,cssH);
+  g.globalCompositeOperation='source-atop';
+  g.fillStyle=`rgba(0,0,0,${((1-ac)*.3).toFixed(3)})`; g.fillRect(0,0,cssW,cssH);
+  const k=((ang/Math.PI*2)%2)/2;                            // one diagonal sweep per half-turn
+  g.save(); g.translate(cx+(k*2.6-1.3)*cssW,cssH/2); g.rotate(.42); g.drawImage(sheen,-cssW*.22,-cssH,cssW*.44,cssH*2); g.restore();
+  g.globalCompositeOperation='source-over';
+}
+
+/* ───────── One shared animation loop ───────── */
+const FRAME_INTERVAL = 1000 / 30;
+let lastCrest = 0;
+function loop(now){
+  requestAnimationFrame(loop);
+  flag(now);
+  const gap = now - lastCrest;
+  if (gap < FRAME_INTERVAL) return;
+  lastCrest = now - gap % FRAME_INTERVAL;
+  const visible = [];                                       // read layout first, draw afterwards
+  for (const el of document.querySelectorAll('.city-crest-canvas')) {
+    if (el.offsetParent === null) continue;
+    const r = el.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) continue;
+    visible.push(el);
+  }
+  for (const el of visible) drawCrest(el, now);
+}
+
+applyLang();
+const start = location.hash.slice(1);
+if (PAGES.includes(start) && start !== 'home') go(start,false);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
