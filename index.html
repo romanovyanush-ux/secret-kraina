@@ -504,7 +504,7 @@ const store = {
 };
 const arr = v => Array.isArray(v) ? v : [];
 const PAGES = ['home','catalog','cities','archive','saved'], CATS = ['nature','abandoned','viewpoint','history','museum'];
-const CC = {nature:'#00f5a0',abandoned:'#ff9b7a',viewpoint:'#00d9f5',history:'#ffd166',museum:'#c084fc'};
+const CC = {nature:'#00f5a0',abandoned:'#ff9b7a',viewpoint:'#00d9f5',history:'#ffd166',museum:'#ffd166'};
 const BATCH = 20;
 let lang = store.get('secretkraina_lang',null);
 if (!(lang in LI)) { const l=(navigator.language||'ru').slice(0,2).toLowerCase(); lang = l==='be'?'by':l==='en'?'en':'ru'; }
